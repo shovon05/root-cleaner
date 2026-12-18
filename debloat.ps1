@@ -12,7 +12,7 @@
     .\debloat.ps1 -DryRun -Tier safe
     .\debloat.ps1 -Tier safe -Yes
     .\debloat.ps1 -DexOnly -DexMode speed
-    .\debloat.ps1 -Restore "$env:USERPROFILE\.android-root-cleaner\debloat-backup-latest.txt"
+    .\debloat.ps1 -Restore "$env:USERPROFILE\.root-cleaner\debloat-backup-latest.txt"
 #>
 
 [CmdletBinding()]
@@ -66,7 +66,7 @@ Options:
 }
 
 $ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
-$BackupDir = if ($env:DEBLOAT_LOG_DIR) { $env:DEBLOAT_LOG_DIR } else { Join-Path $env:USERPROFILE ".android-root-cleaner" }
+$BackupDir = if ($env:DEBLOAT_LOG_DIR) { $env:DEBLOAT_LOG_DIR } else { Join-Path $env:USERPROFILE ".root-cleaner" }
 
 function Write-Info([string]$Msg)   { Write-Host "[INFO]  $Msg" -ForegroundColor Cyan }
 function Write-Ok([string]$Msg)     { Write-Host "[DONE]  $Msg" -ForegroundColor Green }
@@ -577,7 +577,7 @@ $manifestPath = Join-Path $BackupDir "debloat-backup-$safeSerial-$ts.txt"
 $latestPath = Join-Path $BackupDir "debloat-backup-latest.txt"
 
 @(
-    "# Android Root Cleaner ADB Debloat Backup ($ts)"
+    "# root-cleaner ADB Debloat Backup ($ts)"
     "# Device: $devBrand $devModel ($Serial) | Tier: $Tier"
     "# Restore with: .\debloat.ps1 -Restore `"$manifestPath`""
 ) | Set-Content -Path $manifestPath -Encoding UTF8

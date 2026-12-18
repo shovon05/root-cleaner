@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Android Root Cleaner & Xiaomi Global ADB Debloater" width="100%">
+  <img src="assets/banner.svg" alt="root-cleaner & Xiaomi Global ADB Debloater" width="100%">
 </p>
 
 <p align="center">
   <a href="#quick-start-xiaomi-global-debloat--dex-optimization">Quick Start</a> ·
   <a href="#xiaomi-global-72-app-catalog">72-App Catalog</a> ·
   <a href="#on-device-root-cache-cleaners">Root Cleaners</a> ·
-  <a href="https://shovon05.github.io/android-root-cleaner/">Interactive Web Studio</a> ·
-  <a href="https://github.com/shovon05/android-root-cleaner/releases/tag/v1.0.0">Release v1.0.0</a>
+  <a href="https://shovon05.github.io/root-cleaner/">Interactive Web Studio</a> ·
+  <a href="https://github.com/shovon05/root-cleaner/releases/tag/v1.0.0">Release v1.0.0</a>
 </p>
 
 ---
@@ -24,7 +24,7 @@ Clean Xiaomi Global (MIUI / HyperOS) bloatware over USB **without root**, optimi
 | [`debloat.ps1`](debloat.ps1) | Windows (PowerShell 5.1+ / 7+) | Windows PowerShell equivalent of `debloat.sh` | **No** |
 | [`debloat-windows.bat`](debloat-windows.bat) | Windows | Double-click launcher for `debloat.ps1` | **No** |
 | [`bloatware-xiaomi-global.tsv`](bloatware-xiaomi-global.tsv) | Cross-platform | Machine-readable 72-app catalog (`safe`, `ecosystem`, `caution`) | — |
-| [`docs/index.html`](https://shovon05.github.io/android-root-cleaner/) | Browser | Interactive package explorer & custom ADB command builder | — |
+| [`docs/index.html`](https://shovon05.github.io/root-cleaner/) | Browser | Interactive package explorer & custom ADB command builder | — |
 
 ### On-Device Root Cache & Junk Cleaners
 
@@ -61,8 +61,8 @@ Clean Xiaomi Global (MIUI / HyperOS) bloatware over USB **without root**, optimi
 
 **macOS / Linux:**
 ```sh
-git clone https://github.com/shovon05/android-root-cleaner.git
-cd android-root-cleaner
+git clone https://github.com/shovon05/root-cleaner.git
+cd root-cleaner
 sh debloat.sh
 ```
 
@@ -88,7 +88,7 @@ sh debloat.sh --dex-only --dex-mode speed
 sh debloat.sh --dex-only --dex-mode bg-dexopt
 
 # Restore apps from the latest backup manifest
-sh debloat.sh --restore ~/.android-root-cleaner/debloat-backup-latest.txt
+sh debloat.sh --restore ~/.root-cleaner/debloat-backup-latest.txt
 ```
 
 Windows PowerShell equivalents:

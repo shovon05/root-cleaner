@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **android-root-cleaner** will be documented in this file.
+All notable changes to **root-cleaner** will be documented in this file.
 
 ## [1.0.0] - 2026-12-08
 

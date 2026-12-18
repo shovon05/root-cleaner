@@ -29,7 +29,7 @@ RESTORE_MODE=0
 SERIAL=""
 AUTO_YES=0
 CATALOG_PATH=""
-BACKUP_DIR="${DEBLOAT_LOG_DIR:-${HOME:-/tmp}/.android-root-cleaner}"
+BACKUP_DIR="${DEBLOAT_LOG_DIR:-${HOME:-/tmp}/.root-cleaner}"
 ADB_BIN=""
 
 # ── Colors (only when writing to a terminal unless FORCE_COLOR=1) ────────────
@@ -85,7 +85,7 @@ Examples:
   sh debloat.sh --dry-run --tier safe
   sh debloat.sh --tier safe --yes
   sh debloat.sh --dex-only --dex-mode speed
-  sh debloat.sh --restore ~/.android-root-cleaner/debloat-backup-latest.txt
+  sh debloat.sh --restore ~/.root-cleaner/debloat-backup-latest.txt
 EOF
 }
 
@@ -744,14 +744,14 @@ fi
 
 # Prepare backup manifest directory
 if ! mkdir -p "$BACKUP_DIR" 2>/dev/null; then
-    BACKUP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/arc_debloat.XXXXXX")
+    BACKUP_DIR=$(mktemp -d "${TMPDIR:-/tmp}/root_cleaner_debloat.XXXXXX")
 fi
 ts=$(date '+%Y%m%d-%H%M%S' 2>/dev/null || printf 'latest')
 safe_serial=$(printf '%s' "$SERIAL" | tr -c 'A-Za-z0-9._-' '_')
 MANIFEST_FILE="$BACKUP_DIR/debloat-backup-${safe_serial}-${ts}.txt"
 LATEST_LINK="$BACKUP_DIR/debloat-backup-latest.txt"
 
-printf '# Android Root Cleaner ADB Debloat Backup (%s)\n' "$ts" > "$MANIFEST_FILE"
+printf '# root-cleaner ADB Debloat Backup (%s)\n' "$ts" > "$MANIFEST_FILE"
 printf '# Device: %s %s (%s) | Tier: %s\n' "${dev_brand:-Android}" "${dev_model:-Device}" "$SERIAL" "$TIER" >> "$MANIFEST_FILE"
 printf '# Restore with: sh debloat.sh --restore "%s"\n' "$MANIFEST_FILE" >> "$MANIFEST_FILE"
 
@@ -762,7 +762,7 @@ printf '\n'
 info "Uninstalling matched packages for user 0..."
 
 # Write matched package IDs to a temp list so loop updates shell counters cleanly
-tmp_pkgs=$(mktemp "${TMPDIR:-/tmp}/arc_pkgs.XXXXXX")
+tmp_pkgs=$(mktemp "${TMPDIR:-/tmp}/root_cleaner_pkgs.XXXXXX")
 trap 'rm -f "$tmp_pkgs"' EXIT INT TERM
 printf '%s\n' "$MATCH_LIST" | awk -F'\t' 'NF >= 3 { print $3 }' > "$tmp_pkgs"
 

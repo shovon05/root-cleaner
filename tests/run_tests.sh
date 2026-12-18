@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# tests/run_tests.sh — Unit & Integration Test Suite for android-root-cleaner
+# tests/run_tests.sh — Unit & Integration Test Suite for root-cleaner
 #
 # Runs clean.sh, aggressive-clean.sh, cleanup.sh, and debloat.sh inside isolated
 # temporary sandboxes with mocked system binaries (id, su, pm, df, sync,
@@ -22,7 +22,7 @@ TESTS_PASSED=0
 TESTS_FAILED=0
 
 # Sandbox root created per test run and cleaned up on exit
-TEST_BASE=$(mktemp -d "${TMPDIR:-/tmp}/arc_tests.XXXXXX")
+TEST_BASE=$(mktemp -d "${TMPDIR:-/tmp}/root_cleaner_tests.XXXXXX")
 trap 'rm -rf "$TEST_BASE"' EXIT INT TERM
 
 # ── Test Assertion Helpers ───────────────────────────────────────────────────
@@ -682,7 +682,7 @@ test_debloat_unauthorized_and_standalone() {
 }
 
 # ── Execute All Tests ────────────────────────────────────────────────────────
-printf '=== android-root-cleaner test suite ===\n'
+printf '=== root-cleaner test suite ===\n'
 
 run_test "Shell syntax validation" test_syntax_all_scripts
 run_test "clean.sh standard cleanup & preservation" test_clean_standard
