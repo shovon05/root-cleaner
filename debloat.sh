@@ -1267,7 +1267,7 @@ if [ -n "$top_raw" ]; then
     CPU_HOGS=$(printf '%s\n' "$top_raw" | awk '
         {
             for (i = 1; i <= NF; i++) {
-                if ($i ~ /^[0-9]+(\.[0-9]+)?$/ && ($i+0) >= 30 && $NF ~ /\./ && $NF !~ /^(system_server|surfaceflinger|top|com\.android\.systemui)$/) {
+                if ($i ~ /^[0-9]+(\.[0-9]+)?$/ && ($i+0) >= 30 && $NF !~ /^\[/ && $NF ~ /^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)+$/ && $NF !~ /^(system_server|surfaceflinger|top|com\.android\.systemui)$/) {
                     print $NF
                     break
                 }
