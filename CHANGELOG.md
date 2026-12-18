@@ -2,6 +2,21 @@
 
 All notable changes to **root-cleaner** will be documented in this file.
 
+## [1.1.0] - 2026-12-18
+
+### Added
+- **Universal Multi-Manufacturer Support (`bloatware-universal.tsv`, `debloat.sh`, `debloat.ps1`)**:
+  - Auto-detects manufacturer, skin, and Android SDK (`21`–`37+` / Android 5–17) across **Xiaomi/Redmi/POCO**, **Samsung One UI**, **OPPO/realme/OnePlus**, **vivo/iQOO**, **Motorola**, **Huawei/Honor**, **Tecno/Infinix/itel**, **Lenovo/Nothing**, and stock Android.
+  - Dynamic **Protected Role Safety Net** (Home Launcher, Keyboard, Dialer, SMS, Browser, Caller ID, Assistant, WebView, Camera, Accessibility) plus hard protection for `com.android.phone`, Knox, Samsung Pass, `com.vivo.upslide`, `com.vivo.secime.service`, VoLTE/Wi-Fi calling, and banking/UPI apps.
+  - Smart SDK-aware fallback ladder (`uninstall` → `disable`/`hide` → `bg-restrict`) for Android 17 and OEM-protected apps, plus automatic notification & background **store muting** (`Galaxy Store`, `App Market`, `V-Appstore`, `GetApps`, `Indus Appstore`, `AppGallery`).
+  - Dual LIFO **rollback-first** scripts (`rollback.sh` + `rollback.bat` UTF-8 without BOM), `removal_log.csv`, and measured before/after `report.md`.
+- **Smoothness, Battery & Memory Optimization**:
+  - `--smooth-ui` / `-SmoothUi`: speed-compiles `com.android.systemui` and the active home launcher for fluid animations without disabling transitions or bloating storage.
+  - `--bg-restrict` / `-BgRestrict`: detects >=30% CPU background hogs and restricts background wakeups without breaking foreground usability.
+- **10-Year-Old-Friendly Guidebook & Web Studio**:
+  - Added [`GUIDE.md`](GUIDE.md) with jargon-free, brand-by-brand instructions for beginners.
+  - Upgraded [`docs/index.html`](docs/index.html) and [`README.md`](README.md) with multi-manufacturer filters, smoothness/battery toggles, and command builder.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

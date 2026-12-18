@@ -246,28 +246,87 @@ fi
 if [ "\$1" = "shell" ]; then
     shift
     case "\$*" in
-        "getprop ro.product.manufacturer") printf 'Xiaomi\r\n' ;;
-        "getprop ro.product.model")        printf '24031PN60G\r\n' ;;
-        "getprop ro.build.version.release") printf '15\r\n' ;;
-        "getprop ro.miui.ui.version.name") printf 'V816\r\n' ;;
+        "getprop ro.product.manufacturer") printf '%s\r\n' "\${ADB_MOCK_MFG:-Xiaomi}" ;;
+        "getprop ro.product.brand")        printf '%s\r\n' "\${ADB_MOCK_BRAND:-Xiaomi}" ;;
+        "getprop ro.product.model")        printf '%s\r\n' "\${ADB_MOCK_MODEL:-24031PN60G}" ;;
+        "getprop ro.build.version.release") printf '%s\r\n' "\${ADB_MOCK_REL:-15}" ;;
+        "getprop ro.build.version.sdk")    printf '%s\r\n' "\${ADB_MOCK_SDK:-35}" ;;
+        "getprop ro.miui.ui.version.name") [ "\${ADB_MOCK_MFG:-Xiaomi}" = "Xiaomi" ] && printf 'V816\r\n' || printf '\r\n' ;;
+        "getprop ro.build.version.oneui")  [ "\${ADB_MOCK_MFG:-Xiaomi}" = "Samsung" ] && printf '90000\r\n' || printf '\r\n' ;;
+        "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+            [ -n "\${ADB_MOCK_LAUNCHER:-}" ] && printf '%s/.Launcher\r\n' "\$ADB_MOCK_LAUNCHER"
+            ;;
+        "top -b -n 1 -m 10")
+            if [ "\${ADB_MOCK_CPU_HOG:-0}" = "1" ]; then
+                printf '  PID USER     PR  NI VIRT  RES  SHR S %%CPU %%MEM     TIME+ ARGS\r\n'
+                printf ' 4321 u0_a123  20   0 1.2G 120M  40M R 88.5  2.1   1:23.45 com.microsoft.appmanager\r\n'
+            fi
+            ;;
         "pm list packages --user 0"|"pm list packages")
+            if [ "\${ADB_MOCK_MFG:-Xiaomi}" = "Samsung" ]; then
+                printf 'package:com.android.vending\r\n'
+                printf 'package:com.samsung.android.dynamiclock\r\n'
+                printf 'package:com.mygalaxy\r\n'
+                printf 'package:com.sec.android.app.samsungapps\r\n'
+                printf 'package:com.samsung.android.knox.attestation\r\n'
+                printf 'package:com.samsung.android.authfw\r\n'
+            elif [ "\${ADB_MOCK_MFG:-Xiaomi}" = "vivo" ]; then
+                printf 'package:com.android.vending\r\n'
+                printf 'package:com.vivo.magazine\r\n'
+                printf 'package:com.vivo.appstore\r\n'
+                printf 'package:com.vivo.upslide\r\n'
+                printf 'package:com.vivo.secime.service\r\n'
+                printf 'package:com.volte.config\r\n'
+                printf 'package:com.mediatek.wfo.impl\r\n'
+                printf 'package:com.microsoft.appmanager\r\n'
+                printf 'package:com.bbk.launcher2\r\n'
+            elif [ "\${ADB_MOCK_MFG:-Xiaomi}" = "OPPO" ]; then
+                printf 'package:com.android.vending\r\n'
+                printf 'package:com.coloros.pictorial\r\n'
+                printf 'package:com.heytap.market\r\n'
+                printf 'package:com.heytap.browser\r\n'
+            else
+                printf 'package:com.android.vending\r\n'
+                printf 'package:com.miui.msa.global\r\n'
+                printf 'package:com.miui.analytics\r\n'
+                printf 'package:com.google.android.adservices.api\r\n'
+                printf 'package:android.autoinstalls.config.Xiaomi.qssi\r\n'
+                printf 'package:com.microsoftsdk.crossdeviceservicebroker\r\n'
+                printf 'package:com.google.android.youtube\r\n'
+                printf 'package:com.miui.cloudservice\r\n'
+                printf 'package:com.android.contacts\r\n'
+                printf 'package:com.android.phone\r\n'
+                printf 'package:com.android.phone.cust.overlay.miui\r\n'
+                printf 'package:com.whatsapp\r\n'
+            fi
+            ;;
+        "pm list packages --user 0 -s")
+            printf 'package:com.samsung.android.dynamiclock\r\n'
+            printf 'package:com.mygalaxy\r\n'
             printf 'package:com.miui.msa.global\r\n'
-            printf 'package:com.miui.analytics\r\n'
-            printf 'package:com.google.android.adservices.api\r\n'
-            printf 'package:android.autoinstalls.config.Xiaomi.qssi\r\n'
-            printf 'package:com.microsoftsdk.crossdeviceservicebroker\r\n'
-            printf 'package:com.google.android.youtube\r\n'
-            printf 'package:com.miui.cloudservice\r\n'
-            printf 'package:com.android.contacts\r\n'
-            printf 'package:com.android.phone\r\n'
-            printf 'package:com.android.phone.cust.overlay.miui\r\n'
-            printf 'package:com.whatsapp\r\n'
             ;;
         "pm uninstall --user 0 "*)
-            pkg=\${4#--user 0 }
             for arg in "\$@"; do last="\$arg"; done
-            printf '%s\n' "\$last" >> "$logdir/uninstalled.log"
-            printf 'Success\r\n'
+            if [ "\${ADB_MOCK_FAIL_UNINSTALL:-0}" = "1" ]; then
+                printf 'Failure [only root can delete system app for a particular user]\r\n'
+            else
+                printf '%s\n' "\$last" >> "$logdir/uninstalled.log"
+                printf 'Success\r\n'
+            fi
+            ;;
+        "pm disable-user --user 0 "*)
+            for arg in "\$@"; do last="\$arg"; done
+            printf '%s\n' "\$last" >> "$logdir/disabled.log"
+            printf 'Package %s new state: disabled-user\r\n' "\$last"
+            ;;
+        "pm revoke "*)
+            printf '%s\n' "\$*" >> "$logdir/muted.log"
+            ;;
+        "cmd appops set "*)
+            printf '%s\n' "\$*" >> "$logdir/appops.log"
+            ;;
+        "am set-standby-bucket "*)
+            printf '%s\n' "\$*" >> "$logdir/buckets.log"
             ;;
         "cmd package install-existing --user 0 "*)
             for arg in "\$@"; do last="\$arg"; done
@@ -566,24 +625,24 @@ test_bloatware_catalog_parity() {
     tsv_count=$(grep -v '^[[:space:]]*#' "$REPO_DIR/bloatware-xiaomi-global.tsv" | grep -c '.')
     assert_eq "$tsv_count" "72" "bloatware-xiaomi-global.tsv contains all 72 catalog entries"
 
-    # Ensure embedded catalog in debloat.sh stays identical to bloatware-xiaomi-global.tsv
-    tsv_clean="$TEST_BASE/tsv_clean.txt"
+    # Ensure embedded catalog in debloat.sh and debloat.ps1 stays identical to bloatware-universal.tsv
+    univ_clean="$TEST_BASE/univ_clean.txt"
     sh_clean="$TEST_BASE/sh_clean.txt"
     ps_clean="$TEST_BASE/ps_clean.txt"
 
-    grep -v '^[[:space:]]*#' "$REPO_DIR/bloatware-xiaomi-global.tsv" | grep '.' > "$tsv_clean"
+    grep -v '^[[:space:]]*#' "$REPO_DIR/bloatware-universal.tsv" | grep '.' > "$univ_clean"
     awk '/^emit_embedded_catalog\(\)/{flag=1;next}/^EOF$/{if(flag){flag=0}} flag && !/^    cat/{print}' "$REPO_DIR/debloat.sh" > "$sh_clean"
     awk '/^function Get-EmbeddedCatalog/{flag=1;next}/^'\''@ -split/{if(flag){flag=0}} flag && !/^    return @'\''/{print}' "$REPO_DIR/debloat.ps1" > "$ps_clean"
 
-    if cmp -s "$tsv_clean" "$sh_clean"; then
-        pass "debloat.sh embedded catalog matches bloatware-xiaomi-global.tsv"
+    if cmp -s "$univ_clean" "$sh_clean"; then
+        pass "debloat.sh embedded catalog matches bloatware-universal.tsv"
     else
-        fail "debloat.sh embedded catalog drifted from bloatware-xiaomi-global.tsv"
+        fail "debloat.sh embedded catalog drifted from bloatware-universal.tsv"
     fi
-    if cmp -s "$tsv_clean" "$ps_clean"; then
-        pass "debloat.ps1 embedded catalog matches bloatware-xiaomi-global.tsv"
+    if cmp -s "$univ_clean" "$ps_clean"; then
+        pass "debloat.ps1 embedded catalog matches bloatware-universal.tsv"
     else
-        fail "debloat.ps1 embedded catalog drifted from bloatware-xiaomi-global.tsv"
+        fail "debloat.ps1 embedded catalog drifted from bloatware-universal.tsv"
     fi
 }
 
@@ -610,6 +669,10 @@ test_debloat_dry_run_and_safe_tier() {
     assert_eq "$rc_run" "0" "debloat.sh --tier safe --yes exits 0"
     assert_exists "$logdir/uninstalled.log" "Uninstall log created"
     assert_exists "$backupdir/debloat-backup-latest.txt" "Backup manifest saved"
+    assert_exists "$backupdir/rollback.sh" "rollback.sh generated"
+    assert_exists "$backupdir/rollback.bat" "rollback.bat generated"
+    assert_exists "$backupdir/removal_log.csv" "removal_log.csv generated"
+    assert_exists "$backupdir/report.md" "report.md generated"
     assert_exists "$logdir/dexopt.log" "Dex optimization executed"
 
     uninst=$(cat "$logdir/uninstalled.log")
@@ -681,6 +744,56 @@ test_debloat_unauthorized_and_standalone() {
     assert_contains "$out_sa" "com.miui.msa.global" "Standalone fallback catalog matches msa"
 }
 
+test_debloat_universal_brands_and_fallbacks() {
+    # 1. Samsung on Android 17 (SDK 37): uninstall refused -> disable fallback + Galaxy Store muted + Knox kept
+    sb1=$(setup_adb_sandbox "samsung_a17")
+    out1=$(NO_COLOR=1 ADB_MOCK_MFG=Samsung ADB_MOCK_BRAND=samsung ADB_MOCK_REL=17 ADB_MOCK_SDK=37 ADB_MOCK_FAIL_UNINSTALL=1 \
+        DEBLOAT_LOG_DIR="$sb1/backups" PATH="$sb1/bin:$PATH" sh "$REPO_DIR/debloat.sh" --tier all --yes 2>&1)
+    rc1=$?
+    assert_eq "$rc1" "0" "Samsung Android 17 run exits 0"
+    assert_contains "$out1" "Profile: samsung" "Auto-detects Samsung profile"
+    assert_exists "$sb1/logs/disabled.log" "Android 17 refusal triggers disable fallback"
+    dis1=$(cat "$sb1/logs/disabled.log")
+    mute1=$(cat "$sb1/logs/muted.log")
+    assert_contains "$dis1" "com.samsung.android.dynamiclock" "Samsung Glance disabled via Android 17 fallback"
+    assert_contains "$mute1" "com.sec.android.app.samsungapps" "Galaxy Store muted instead of uninstalled"
+    assert_not_contains "$dis1" "com.samsung.android.knox.attestation" "Knox strictly protected"
+    assert_not_contains "$dis1" "com.samsung.android.authfw" "Samsung authfw strictly protected"
+
+    # 2. vivo + --smooth-ui + --bg-restrict: protects upslide/secime/volte, restricts CPU hog, compiles SystemUI + launcher
+    sb2=$(setup_adb_sandbox "vivo_smooth")
+    out2=$(NO_COLOR=1 ADB_MOCK_MFG=vivo ADB_MOCK_BRAND=vivo ADB_MOCK_REL=16 ADB_MOCK_SDK=36 \
+        ADB_MOCK_LAUNCHER=com.bbk.launcher2 ADB_MOCK_CPU_HOG=1 \
+        DEBLOAT_LOG_DIR="$sb2/backups" PATH="$sb2/bin:$PATH" sh "$REPO_DIR/debloat.sh" --tier safe --smooth-ui --bg-restrict --yes 2>&1)
+    rc2=$?
+    assert_eq "$rc2" "0" "vivo smooth-ui + bg-restrict run exits 0"
+    un2=$(cat "$sb2/logs/uninstalled.log")
+    dex2=$(cat "$sb2/logs/dexopt.log")
+    bkt2=$(cat "$sb2/logs/buckets.log")
+    rb2=$(cat "$sb2/backups/rollback.sh")
+    assert_contains "$un2" "com.vivo.magazine" "vivo Lock Screen Magazine removed"
+    assert_not_contains "$un2" "com.vivo.upslide" "vivo upslide (Control Center/Recents) strictly protected"
+    assert_not_contains "$un2" "com.vivo.secime.service" "vivo UPI PIN keyboard strictly protected"
+    assert_not_contains "$un2" "com.volte.config" "VoLTE config strictly protected"
+    assert_not_contains "$un2" "com.mediatek.wfo.impl" "MediaTek Wi-Fi calling strictly protected"
+    assert_contains "$dex2" "compile -m speed -f com.android.systemui" "Smooth-UI compiled SystemUI"
+    assert_contains "$dex2" "compile -m speed -f com.bbk.launcher2" "Smooth-UI compiled active vivo launcher"
+    assert_contains "$bkt2" "com.microsoft.appmanager restricted" "Background CPU hog restricted"
+    assert_contains "$rb2" "compile --reset com.android.systemui" "Rollback includes Smooth-UI reset"
+
+    # 3. OPPO ColorOS: com.coloros.pictorial restricted, never uninstalled
+    sb3=$(setup_adb_sandbox "oppo_pictorial")
+    out3=$(NO_COLOR=1 ADB_MOCK_MFG=OPPO ADB_MOCK_BRAND=OPPO ADB_MOCK_REL=16 ADB_MOCK_SDK=36 \
+        DEBLOAT_LOG_DIR="$sb3/backups" PATH="$sb3/bin:$PATH" sh "$REPO_DIR/debloat.sh" --tier safe --yes 2>&1)
+    rc3=$?
+    assert_eq "$rc3" "0" "OPPO ColorOS run exits 0"
+    un3=$(cat "$sb3/logs/uninstalled.log")
+    app3=$(cat "$sb3/logs/appops.log")
+    assert_contains "$un3" "com.heytap.browser" "OPPO HeyTap Browser uninstalled"
+    assert_not_contains "$un3" "com.coloros.pictorial" "com.coloros.pictorial NEVER uninstalled"
+    assert_contains "$app3" "com.coloros.pictorial SYSTEM_ALERT_WINDOW ignore" "com.coloros.pictorial restricted via appops"
+}
+
 # ── Execute All Tests ────────────────────────────────────────────────────────
 printf '=== root-cleaner test suite ===\n'
 
@@ -695,6 +808,7 @@ run_test "bloatware catalog parity across TSV, sh, and ps1" test_bloatware_catal
 run_test "debloat.sh dry-run & safe tier + dexopt" test_debloat_dry_run_and_safe_tier
 run_test "debloat.sh all tier, core protection & restore" test_debloat_all_tier_phone_protection_and_restore
 run_test "debloat.sh unauthorized guard & standalone fallback" test_debloat_unauthorized_and_standalone
+run_test "debloat.sh universal brands, Android 17 & smooth-ui" test_debloat_universal_brands_and_fallbacks
 
 printf '\n=== Summary ===\n'
 printf 'Tests run: %d | Assertions passed: %d | Assertions failed: %d\n' \

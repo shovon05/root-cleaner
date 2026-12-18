@@ -1,30 +1,36 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="root-cleaner & Xiaomi Global ADB Debloater" width="100%">
+  <img src="assets/banner.svg" alt="root-cleaner & Universal Android ADB Debloater" width="100%">
 </p>
 
 <p align="center">
-  <a href="#quick-start-xiaomi-global-debloat--dex-optimization">Quick Start</a> ·
-  <a href="#xiaomi-global-72-app-catalog">72-App Catalog</a> ·
-  <a href="#on-device-root-cache-cleaners">Root Cleaners</a> ·
+  <a href="GUIDE.md"><strong>10-Year-Old-Friendly Guidebook</strong></a> ·
+  <a href="#quick-start-any-android-phone">Quick Start</a> ·
+  <a href="#supported-manufacturers">All Brands</a> ·
+  <a href="#xiaomi-global-72-app-catalog">App Catalog</a> ·
   <a href="https://shovon05.github.io/root-cleaner/">Interactive Web Studio</a> ·
-  <a href="https://github.com/shovon05/root-cleaner/releases/tag/v1.0.0">Release v1.0.0</a>
+  <a href="https://github.com/shovon05/root-cleaner/releases/tag/v1.0.0">Release</a>
 </p>
 
 ---
 
-Clean Xiaomi Global (MIUI / HyperOS) bloatware over USB **without root**, optimize ART/Dex bytecode for faster app launches, and keep rooted Android partitions clean with POSIX-safe shell scripts.
+Clean **any Android phone** (Xiaomi, Samsung, OPPO, realme, OnePlus, vivo, iQOO, Motorola, Huawei, Honor, Tecno, Infinix, Lenovo, Nothing, Pixel) over USB **without root**, keep smooth UI animations and battery life intact with targeted ART/Dex optimization (`--smooth-ui` + `speed-profile`), or run POSIX-safe on-device root cache cleaners.
+
+> [!NOTE]
+> **Brand-new to this?** Read **[`GUIDE.md`](GUIDE.md)** — a plain-English, step-by-step guidebook written so a 10-year-old can set up ADB, clean bloatware safely, keep banking/UPI apps working, and undo anything in one command.
 
 ## Scripts at a Glance
 
-### No-Root PC & Mac ADB Debloater + Dex Optimizer
+### No-Root PC & Mac Universal ADB Debloater + Smoothness Optimizer
 
 | File | Platform | What It Does | Root Needed |
 | --- | --- | --- | --- |
-| [`debloat.sh`](debloat.sh) | macOS, Linux, Git Bash, WSL | Guided ADB debloater (72 apps in 3 tiers), ART/Dex optimization, backup manifest, and 1-command restore | **No** |
-| [`debloat.ps1`](debloat.ps1) | Windows (PowerShell 5.1+ / 7+) | Windows PowerShell equivalent of `debloat.sh` | **No** |
+| [`debloat.sh`](debloat.sh) | macOS, Linux, Git Bash, WSL | Universal ADB debloater (auto-detects brand/SDK 21–37+, role safety net, fallback disable/bg-restrict, store muting, `--smooth-ui`, `rollback.sh` + `rollback.bat`, `report.md`) | **No** |
+| [`debloat.ps1`](debloat.ps1) | Windows (PowerShell 5.1+ / 7+) | Full Windows PowerShell equivalent (UTF-8 no-BOM rollback scripts, WinGet/Platform-Tools auto-discovery) | **No** |
 | [`debloat-windows.bat`](debloat-windows.bat) | Windows | Double-click launcher for `debloat.ps1` | **No** |
-| [`bloatware-xiaomi-global.tsv`](bloatware-xiaomi-global.tsv) | Cross-platform | Machine-readable 72-app catalog (`safe`, `ecosystem`, `caution`) | — |
-| [`docs/index.html`](https://shovon05.github.io/root-cleaner/) | Browser | Interactive package explorer & custom ADB command builder | — |
+| [`bloatware-universal.tsv`](bloatware-universal.tsv) | Cross-platform | Universal multi-manufacturer catalog (200+ package patterns across 9 brand profiles) | — |
+| [`bloatware-xiaomi-global.tsv`](bloatware-xiaomi-global.tsv) | Cross-platform | Curated 72-app Xiaomi Global catalog (`safe`, `ecosystem`, `caution`) | — |
+| [`GUIDE.md`](GUIDE.md) | Documentation | Ultra-clear beginner guidebook covering every phone brand and Mac/Windows/Linux | — |
+| [`docs/index.html`](https://shovon05.github.io/root-cleaner/) | Browser | Interactive multi-brand package explorer & custom command builder | — |
 
 ### On-Device Root Cache & Junk Cleaners
 
@@ -36,28 +42,26 @@ Clean Xiaomi Global (MIUI / HyperOS) bloatware over USB **without root**, optimi
 
 ---
 
-## Quick Start: Xiaomi Global Debloat + Dex Optimization
+## Quick Start (Any Android Phone)
 
 > [!TIP]
-> Apps are uninstalled only for `user 0` (no root or unlocked bootloader required). Every run saves a restore manifest automatically so you can bring back any app with `--restore`.
+> Apps are uninstalled or disabled only for `user 0` (no root or unlocked bootloader required). Before every change, `root-cleaner` writes **both `rollback.sh` and `rollback.bat`** (LIFO order) plus `removal_log.csv` and a before/after `report.md` in `~/.root-cleaner/` (or `%USERPROFILE%\.root-cleaner\`).
 
 ### 1. Install ADB on your computer
 
 | OS | Command |
 | --- | --- |
-| **macOS** | `brew install android-platform-tools` |
+| **macOS** | `brew install --cask android-platform-tools` |
 | **Windows 10 / 11** | `winget install Google.PlatformTools` |
 | **Ubuntu / Debian** | `sudo apt update && sudo apt install -y android-tools-adb` |
 
-### 2. Allow USB debugging on your Xiaomi phone
+### 2. Enable USB debugging on your phone
 
-1. Open **Settings → About phone**.
-2. Tap **OS version** (HyperOS) or **MIUI version** **7 times** until developer mode unlocks.
-3. Open **Settings → Additional settings → Developer options**.
-4. Turn on **USB debugging** and **USB debugging (Security settings)**.
-5. Connect your USB cable (choose **File Transfer** if prompted), tick **Always allow from this computer**, and tap **Allow**.
+1. Open **Settings → About phone** and tap **Build number** (Samsung: *Software information → Build number*; Xiaomi: *OS version / MIUI version*) **7 times**.
+2. Open **Developer options** and turn ON **USB debugging** *(plus **USB debugging (Security settings)** on Xiaomi/Redmi/POCO)*.
+3. Connect USB (**File transfer** mode), tick **Always allow from this computer**, and tap **Allow**.
 
-### 3. Run the debloater
+### 3. Run the debloater & smoothness optimizer
 
 **macOS / Linux:**
 ```sh
@@ -75,35 +79,53 @@ Double-click [`debloat-windows.bat`](debloat-windows.bat) or run in PowerShell:
 ### 4. Useful CLI shortcuts
 
 ```sh
-# Preview matching Safe bloatware without uninstalling anything
+# Preview matching bloatware for your connected phone without changing anything
 sh debloat.sh --dry-run --tier safe
 
-# Non-interactive Safe debloat + speed-profile ART/Dex optimization
-sh debloat.sh --tier safe --yes
+# Safe debloat + smooth SystemUI/Launcher transitions + background CPU-hog guard
+sh debloat.sh --tier safe --smooth-ui --bg-restrict --yes
 
-# Full AOT compilation (fastest app launch, uses slightly more storage)
-sh debloat.sh --dex-only --dex-mode speed
+# Override detected brand (e.g., samsung, oppo, vivo, motorola, xiaomi, all)
+sh debloat.sh --brand samsung --tier safe --smooth-ui
 
-# Trigger Android's built-in background dexopt job
-sh debloat.sh --dex-only --dex-mode bg-dexopt
+# Smoothness & ART/Dex optimization only (no app removal)
+sh debloat.sh --dex-only --dex-mode speed-profile --smooth-ui
 
-# Restore apps from the latest backup manifest
+# Undo everything from the latest rollback script or backup manifest
+sh ~/.root-cleaner/rollback.sh
 sh debloat.sh --restore ~/.root-cleaner/debloat-backup-latest.txt
 ```
 
 Windows PowerShell equivalents:
 ```powershell
 .\debloat.ps1 -DryRun -Tier safe
-.\debloat.ps1 -Tier safe -Yes
-.\debloat.ps1 -DexOnly -DexMode speed
+.\debloat.ps1 -Tier safe -SmoothUi -BgRestrict -Yes
+.\debloat.ps1 -DexOnly -DexMode speed-profile -SmoothUi
 .\debloat.ps1 -RestoreLatest
 ```
 
 ---
 
+## Supported Manufacturers
+
+`debloat.sh` and `debloat.ps1` auto-detect your phone's manufacturer, skin, Android SDK (`21`–`37+`), and active role holders (`Launcher`, `Keyboard`, `Dialer`, `SMS`, `Browser`, `Caller ID`, `WebView`, `Camera`), so essential features **never break**:
+
+| Brand / Skin | Lock-Screen Ads & Feeds Handled | Ad & Bloatware Coverage | Brand-Specific Safety Protections |
+| --- | --- | --- | --- |
+| **Xiaomi / Redmi / POCO** *(MIUI / HyperOS)* | Wallpaper Carousel (`com.miui.android.fashiongallery`, `com.mfashiongallery.emag`), Glance | `msa`, `Analytics`, `App vault`, `GetApps`, `Cleaner`, `Mi Hybrid`, `Mi Browser`, `Mi Credit`, plus all 72 catalog items | Protects `com.android.phone`, active Dialer/SMS/Gallery, and handles HyperOS `-1000` refusals via disable fallback |
+| **Samsung** *(One UI)* | Glance via Wallpaper services (`com.samsung.android.dynamiclock`) | `My Galaxy`, `Samsung Shop`, `Samsung Free`, `Samsung Discover`, `OMC/Maps Agent`, `ST Platform`, `AppCloud`, `Sree` | Protects **Knox**, `Find My Mobile`, `Samsung Pass`, `authfw`, `Auto Blocker`, and **mutes** Galaxy Store (never breaks Samsung Pay) |
+| **OPPO / realme / OnePlus** *(ColorOS / realme UI / OxygenOS)* | Lock Screen Magazine (`com.heytap.pictorial`, `com.haokan.pictorial`), Taboola Scoop | `HeyTap Browser`, `OPPO Store`, `ColorOS Tips`, `OnePlus Push`, `Game Center`, `FinShell Pay` | Restricts `com.coloros.pictorial` without uninstalling (keeps lock-screen settings intact); handles ColorOS `MANAGE_APP_OPS_MODES` cleanly |
+| **vivo / iQOO** *(Funtouch / OriginOS / vOS)* | vivo Magazine (`com.vivo.magazine`) | `V-Appstore` (auto-muted), `vivo Browser`, `vivo Push`, `HiBoard`, `Game Watch`, `Floating Ball` | Strictly protects **`com.vivo.upslide`** (Control Center & Recents), **`com.vivo.secime.service`** (UPI PIN keyboard), **VoLTE/Wi-Fi Calling**, and `i Manager` |
+| **Motorola** *(MyUX / Hello UI)* | Glance (`com.glance.lockscreenM`, `com.glance.internet`) | `Moto Smart Feed`, `App Box`, `PAKS`, `Moto Tips`, `Play Auto Installs`, `Digital Turbine`, `AppCloud` | Protects `com.motorola.ccc.ota` (system updates) and Moto Launchers (`launcherconfig`, `launcher3`) |
+| **Huawei / Honor** *(EMUI / MagicOS)* | Magazine Unlock (`com.huawei.magazine`, `com.hihonor.magazine`) | `Huawei Browser`, `Tips`, `HiFolder`, `AppGallery` (auto-muted when Play Store is absent) | Protects `com.huawei.photos` / `com.hihonor.photos` and keeps store intact on Google-less devices |
+| **Tecno / Infinix / itel** *(HiOS / XOS)* | `magazineservice.hios` / `magazineservice.xos` | `Palm Store`, `AHA Games`, `Chrome Customizations` | Auto-protects active role holders and core telephony |
+| **Universal / Google / Nothing / Lenovo** | `Glance`, `InMobi`, `Taboola` | `Ad Privacy`, `PAI`, `Meta` stubs, `Microsoft Link to Windows`, `Qualcomm XR` | Protects `Play Store`, `GMS`, `WebView`, `Banking/UPI apps`, `WhatsApp`, `Gmail`, `Maps`, `Drive`, `Photos` |
+
+---
+
 ## Xiaomi Global 72-App Catalog
 
-All 72 packages from the catalog ([`bloatware-xiaomi-global.tsv`](bloatware-xiaomi-global.tsv)) are listed below with their exact Android package IDs and safety tier.
+All 72 Xiaomi Global entries ([`bloatware-xiaomi-global.tsv`](bloatware-xiaomi-global.tsv)) are included inside [`bloatware-universal.tsv`](bloatware-universal.tsv) and listed below:
 
 ### Tier 1 — Safe Bloatware (41 apps, default)
 

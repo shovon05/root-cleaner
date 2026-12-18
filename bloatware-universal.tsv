@@ -1,0 +1,186 @@
+# Universal Multi-Manufacturer Android Debloat Catalog
+# Format (tab-separated): brand<TAB>tier<TAB>app_name<TAB>package_patterns<TAB>notes
+# Brands:
+#   universal - Applies across all Android devices (Google/Meta/Microsoft/Qualcomm/Glance/AdTech)
+#   xiaomi    - Xiaomi / Redmi / POCO (MIUI & HyperOS)
+#   samsung   - Samsung (One UI)
+#   oppo      - OPPO / realme / OnePlus (ColorOS / realme UI / OxygenOS)
+#   vivo      - vivo / iQOO (Funtouch OS / OriginOS / vOS)
+#   motorola  - Motorola
+#   huawei    - Huawei / Honor (EMUI / MagicOS)
+#   transsion - Tecno / Infinix / itel (HiOS / XOS)
+#   lenovo    - Lenovo / Nothing / CMF
+# Tiers:
+#   safe      - Lock-screen feeds, adware, telemetry, carrier/OEM stubs, safe bloatware
+#   ecosystem - Optional Google/OEM cloud, media, and ecosystem apps (keep if you use them)
+#   caution   - Core-adjacent system apps; install alternatives before removing (or skip)
+#
+# Hard protection: Core telephony (com.android.phone), SystemUI, Settings, Play Store, GMS,
+# active role holders (Launcher, Keyboard, Dialer, SMS, Browser, Caller ID, WebView), VoLTE/Wi-Fi
+# calling, UPI PIN keyboards, and Control Center components are strictly protected in code.
+
+# ── Universal (All Manufacturers) ──────────────────────────────────────────────
+universal	safe	Ad Privacy	com.google.android.adservices.api,com.google.android.adservices.*	Google Privacy Sandbox ad topics and measurement APIs
+universal	safe	Android Setup	com.google.android.setupwizard	Initial device setup wizard (only needed after factory reset)
+universal	safe	Android Switch	com.google.android.apps.restore,com.google.android.apps.pixelmigrate,com.google.android.apps.setupwizard.searchselector	Data transfer/migration from an old phone
+universal	safe	AppCloud / ironSource	com.aura.oobe.*,com.ironsource.appcloud.*,com.orange.aura.oobe	Preloaded ad-supported app recommendation installer
+universal	safe	Cross-Device Service Broker	com.microsoftsdk.crossdeviceservicebroker,com.microsoftsdk.crossdevice*	Microsoft cross-device SDK broker for Link to Windows
+universal	safe	Device Integration Service	com.microsoft.deviceintegrationservice,com.microsoft.crossdevice*	Microsoft Phone Link / Link to Windows OS integration
+universal	safe	Digital Wellbeing	com.google.android.apps.wellbeing	Screen time, app timers, and focus mode
+universal	safe	Digital Turbine	com.dti.*,com.digitalturbine.*	Sponsored app preload and ad delivery service
+universal	safe	Glance Lock Screen	com.glance.internet,com.glance.lockscreenM,com.glance.*	Lock-screen stories and ad feed
+universal	safe	Google Events Service	com.google.android.events.*	Google background events system component
+universal	safe	Google One Time Init	com.google.android.onetimeinitializer	One-time Google initialization tasks after setup
+universal	safe	Google Partner Setup	com.google.android.partnersetup	Partner/OEM setup and configuration for Google services
+universal	safe	Google TV	com.google.android.videos	Google TV app for movies and shows
+universal	safe	Hey Google Hotword	com.android.hotwordenrollment.xgoogle,com.google.android.hotwordenrollment.xgoogle	Hey Google voice trigger enrollment
+universal	safe	Indus Appstore	com.indus.appstore	Preinstalled regional app store (muted automatically if protected)
+universal	safe	InMobi Lock-Screen Service	com.inmobi.weather,com.inmobi.installer,com.inmobi.*	InMobi content and ad installer used by Glance
+universal	safe	Link to Windows	com.microsoft.appmanager	Link your phone to a Windows PC (Phone Link)
+universal	safe	Market Feedback Agent	com.google.android.feedback	Google Play feedback and survey agent
+universal	safe	Meta App Installer	com.facebook.system	Meta/Facebook preinstalled app installer stub
+universal	safe	Meta App Manager	com.facebook.appmanager	Meta preinstalled app updater and manager
+universal	safe	Meta Services	com.facebook.services	Meta background services for Facebook apps
+universal	safe	OK Google Hotword	com.android.hotwordenrollment.okgoogle,com.google.android.hotwordenrollment.okgoogle	OK Google voice trigger enrollment
+universal	safe	PAI (Play Auto Installs)	android.autoinstalls.config.*	Auto-installs OEM/carrier partner apps during setup
+universal	safe	Partner Browser Customizations	com.android.partnerbrowsercustomizations.*	OEM/carrier bookmarks and partner browser overrides
+universal	safe	System parental controls	com.google.android.gms.supervision	Google Family Link system parental controls
+universal	safe	Taboola News Feed	com.taboola.mip,com.taboola.scoop,com.taboola.*	Lock-screen/launcher Taboola stories panel
+universal	safe	XRCB	com.qualcomm.qti.xrcb	Qualcomm XR (extended reality) component
+universal	safe	XRVD	com.qualcomm.qti.xrvd.service	Qualcomm XR video/display diagnostic service
+universal	ecosystem	Android Accessibility Suite	com.google.android.marvin.talkback	Google TalkBack and accessibility suite
+universal	ecosystem	Android Auto	com.google.android.projection.gearhead	Phone projection to car head units
+universal	ecosystem	Android System Intelligence	com.google.android.as	Smart suggestions, Now Playing, Live Caption, Smart Reply
+universal	ecosystem	Chrome	com.android.chrome	Google Chrome web browser (auto-protected if active WebView or default browser)
+universal	ecosystem	Cross-Device Services	com.google.ambient.streaming,com.google.android.stream*	Google cross-device app streaming, call casting, and sharing
+universal	ecosystem	Google Health System	com.google.android.healthconnect.controller,com.google.android.health.connect.backuprestore,com.google.android.health.*	Google Health Connect system controller and backup
+universal	ecosystem	Google One	com.google.android.apps.subscriptions.red	Google One storage and subscription management
+universal	ecosystem	Health Connect	com.google.android.apps.healthdata,com.android.healthconnect.controller	Shared health/fitness data hub between apps
+universal	ecosystem	Meet	com.google.android.apps.tachyon	Google Meet video calling
+universal	ecosystem	Private Compute Services	com.google.android.as.oss	Privacy-preserving ML backend for Android System Intelligence
+universal	ecosystem	Switch Access	com.google.android.accessibility.switchaccess	Accessibility via external switches or buttons
+universal	ecosystem	Terminal	com.android.virtualization.terminal	Android Linux virtualization terminal
+universal	ecosystem	Work Setup	com.android.managedprovisioning	Managed/work profile provisioning (needed for Shelter/Island/Work)
+universal	ecosystem	YouTube	com.google.android.youtube	YouTube video app
+universal	ecosystem	YouTube Music	com.google.android.apps.youtube.music	YouTube Music streaming app
+
+# ── Xiaomi / Redmi / POCO (MIUI & HyperOS) ─────────────────────────────────────
+xiaomi	safe	AI Services	com.miui.aiservice	Xiaomi on-device AI features backend
+xiaomi	safe	AI Subtitles	com.xiaomi.aiasst.vision	Real-time AI captions/subtitles for audio and video
+xiaomi	safe	Analytics	com.miui.analytics	Xiaomi usage and telemetry data collection
+xiaomi	safe	App finder	com.miui.appfinder	Xiaomi app search tool
+xiaomi	safe	App vault	com.miui.globalminusscreen,com.mi.globalminusscreen,com.mi.android.globalminusscreen	Xiaomi home-screen left-page widgets and ads
+xiaomi	safe	Bullet screen notifications	com.miui.barrage	Floating bullet notifications while gaming or watching video
+xiaomi	safe	Cleaner	com.miui.cleaner	Xiaomi storage/junk cleaner (contains ads/telemetry)
+xiaomi	safe	Feedback	com.miui.bugreport	Send bug reports and feedback to Xiaomi
+xiaomi	safe	Game Center	com.xiaomi.glb	Xiaomi games hub and launcher
+xiaomi	safe	GetApps	com.xiaomi.mipicks,com.xiaomi.market	Xiaomi app store (muted automatically if protected)
+xiaomi	safe	Heart rate	com.mi.healthglobal	Xiaomi Health / heart-rate measurement
+xiaomi	safe	MConnService	com.miui.vsimcore	Xiaomi virtual SIM / roaming connectivity service
+xiaomi	safe	Mi Browser	com.mi.globalbrowser	Xiaomi web browser
+xiaomi	safe	Mi Credit / Pay	com.mipay.wallet.in,com.xiaomi.payment	Preloaded Xiaomi financial/loan promo app
+xiaomi	safe	Mi Hybrid Engine	com.miui.hybrid	Quick Apps engine used for Xiaomi ad pop-ups
+xiaomi	safe	Mi Store	com.mi.global.shop	Xiaomi shopping app
+xiaomi	safe	Mi Video	com.miui.videoplayer	Xiaomi video player
+xiaomi	safe	msa	com.miui.msa.global,com.miui.systemAdSolution	MIUI System Ads (MSA) ad delivery daemon
+xiaomi	safe	Music	com.miui.player	Xiaomi music player
+xiaomi	safe	Quick ball	com.miui.touchassistant	Floating shortcut ball
+xiaomi	safe	Services & feedback	com.miui.miservice	Xiaomi help, support, and feedback app
+xiaomi	safe	Wallpaper Carousel	com.miui.android.fashiongallery,com.mfashiongallery.emag	Xiaomi lock-screen wallpaper carousel / Glance feed
+xiaomi	safe	Xiaomi HyperAI Engine	com.xiaomi.aicr	HyperAI background engine for Xiaomi AI features
+xiaomi	safe	Yellow pages	com.miui.yellowpage	Xiaomi caller ID and business directory
+xiaomi	ecosystem	Backup	com.miui.backup	Xiaomi local backup and restore
+xiaomi	ecosystem	Bokeh	com.miui.extraphoto	Camera portrait/background-blur effects
+xiaomi	ecosystem	Cloud backup	com.miui.cloudbackup	Backs up phone data to Xiaomi Cloud
+xiaomi	ecosystem	Interconnectivity	com.xiaomi.mirror	Xiaomi cross-device connectivity (phone/PC/tablet)
+xiaomi	ecosystem	Mi Ditto	com.miui.accessibility	Xiaomi accessibility service
+xiaomi	ecosystem	MiCloudSync	com.miui.micloudsync	Syncs contacts, notes, and data with Xiaomi Cloud
+xiaomi	ecosystem	Xiaomi Cloud	com.miui.cloudservice	Xiaomi Cloud account and sync
+xiaomi	ecosystem	Xiaomi Cloud SDK	com.xiaomi.micloud.sdk	Xiaomi Cloud SDK component
+xiaomi	caution	Telephony Overlay/Subpackage	com.android.phone.cust.overlay.miui,com.android.phone.recorder,com.android.phone.*	Telephony overlay/customization component (never touches com.android.phone)
+xiaomi	caution	Contacts and dialer	com.android.contacts	Default dialer & contacts (auto-protected if active dialer)
+xiaomi	caution	Gallery	com.miui.gallery	Xiaomi gallery (auto-protected if active gallery)
+xiaomi	caution	Media viewer	com.miui.mediaviewer	Xiaomi media viewer component used by Gallery/Files
+xiaomi	caution	Messaging	com.android.mms	Default SMS/MMS app (auto-protected if active SMS app)
+xiaomi	caution	Package installer	com.miui.global.packageinstaller	Default APK installer (removing breaks sideloading unless Google installer is present)
+xiaomi	caution	Updater	com.android.updater	Xiaomi system OTA updater (removing blocks official MIUI/HyperOS updates)
+xiaomi	caution	Xiaomi SIM Activation Service	com.xiaomi.simactivate.service	SIM activation (may affect Find Device, Mi Message, or carrier SMS on some ROMs)
+
+# ── Samsung (One UI) ───────────────────────────────────────────────────────────
+samsung	safe	AR Zone / Emoji	com.samsung.android.arzone,com.samsung.android.aremoji,com.samsung.android.aremojieditor	AR avatar/stickers bloatware
+samsung	safe	Galaxy Widget (MFI)	com.samsung.android.mfi	Promotional widget showing sponsored apps
+samsung	safe	Glance (Samsung Wallpaper Services)	com.samsung.android.dynamiclock	Lock-screen Glance/stories feed (disabling may affect Good Lock LockStar)
+samsung	safe	My Galaxy	com.mygalaxy,com.mygalaxy.service	Samsung deals and promotional hub
+samsung	safe	Samsung Chrome Customizations	com.sec.android.app.chromecustomizations	Carrier/OEM Chrome bookmarks override
+samsung	safe	Samsung Discover	com.samsung.discover,com.samsung.discover.sep	Discover pane pushing app installs
+samsung	safe	Samsung Free / O	com.samsung.android.app.spage	Home-screen left-page news/ad feed
+samsung	safe	Samsung Global Goals	com.samsung.sree	Ad-funded lock-screen/charging campaign app
+samsung	safe	Samsung Kids Installer	com.samsung.android.kidsinstaller	Preloaded Samsung Kids stub
+samsung	safe	Samsung Maps / OMC Agent	com.samsung.android.mapsagent,com.samsung.android.app.omcagent	Installs recommended partner apps after setup/updates
+samsung	safe	Samsung ST Platform	com.samsung.android.service.stplatform	Sponsored-app installer service
+samsung	safe	Samsung Setup TnC Nag	com.samsung.android.setupindiaservicestnc	Post-update data-collection prompt
+samsung	safe	Samsung Shop	com.samsung.ecomm.global.in,com.samsung.ecomm.*	Samsung preinstalled shopping promo app
+samsung	ecosystem	Bixby Voice & Vision	com.samsung.android.bixby.agent,com.samsung.android.bixby.wakeup,com.samsung.android.visionintelligence,com.samsung.android.app.routines	Samsung Bixby assistant and vision features
+samsung	ecosystem	Gaming Hub	com.samsung.android.game.gamehome,com.samsung.android.game.gametools	Samsung Game Launcher and game overlay
+samsung	ecosystem	Samsung Cloud	com.samsung.android.scloud	Samsung Cloud backup and sync
+samsung	ecosystem	Samsung Internet	com.sec.android.app.sbrowser	Samsung web browser (auto-protected if default browser)
+samsung	caution	Galaxy Store	com.sec.android.app.samsungapps	Samsung app store (needed by Samsung Pay/updates — muted instead of uninstalled)
+samsung	caution	Samsung Gallery	com.sec.android.gallery3d	Samsung default gallery (auto-protected if active gallery)
+
+# ── OPPO / realme / OnePlus (ColorOS / realme UI / OxygenOS) ───────────────────
+oppo	safe	App Market	com.heytap.market,com.oppo.market	OEM app store (muted automatically if protected)
+oppo	safe	ColorOS Pictorial (Restrict Only)	com.coloros.pictorial	Built-in lock-screen magazine hook (restricted, never uninstalled)
+oppo	safe	ColorOS Tips	com.oplus.tips	Preinstalled tips and suggestions
+oppo	safe	FinShell Pay	com.finshell.fin	Preloaded loan/credit/fintech app
+oppo	safe	Game Center	com.nearme.gamecenter	OEM game hub creating Hot Games home tiles
+oppo	safe	HeyTap Browser	com.heytap.browser	OEM browser with promotional feeds/ads
+oppo	safe	Lock Screen Magazine	com.heytap.pictorial,com.haokan.pictorial	OPPO / realme / OnePlus Lock Screen Magazine feed
+oppo	safe	OPPO Membership	com.oplus.member	Promotional membership app
+oppo	safe	OPPO Store	com.heytap.store	OEM shopping app
+oppo	safe	OnePlus Push	net.oneplus.push	OnePlus promotional push daemon
+oppo	ecosystem	HeyTap Cloud	com.heytap.cloud	OPPO/realme cloud backup and sync
+oppo	ecosystem	OPlus Theme Store	com.oplus.themestore,com.nearme.themespace	Themes and wallpapers store
+oppo	ecosystem	Shelf / Assistant Screen	com.coloros.assistantscreen,com.oneplus.opshelf	Home-screen left widget shelf
+oppo	ecosystem	realme Community / Store	com.realme.community,com.realmecomm.app	Community and shopping hub
+
+# ── vivo / iQOO (Funtouch OS / OriginOS / vOS) ─────────────────────────────────
+vivo	safe	V-Appstore	com.bbk.appstore,com.vivo.appstore	vivo app store (creates Apps/Games tiles; muted automatically if protected)
+vivo	safe	vivo Browser	com.vivo.browser	OEM web browser with push/ads
+vivo	safe	vivo Feedback	com.vivo.feedback	vivo feedback & log reporter
+vivo	safe	vivo Floating Ball	com.vivo.floatingball	Floating shortcut ball
+vivo	safe	vivo Game Watch	com.vivo.gamewatch	Game telemetry/assistant daemon
+vivo	safe	vivo Lock Screen Magazine	com.vivo.magazine	Lock-screen poster/stories feed
+vivo	safe	vivo Push Service	com.vivo.pushservice	vivo promotional push service
+vivo	safe	vivo Tips & HiBoard	com.vivo.hiboard,com.vivo.tips	Smart feed / tips assistant
+vivo	ecosystem	EasyShare	com.vivo.easyshare	Phone-to-phone file migration tool
+vivo	ecosystem	Jovi Assistant	com.vivo.assistant	vivo smart assistant
+vivo	ecosystem	vivo Cloud	com.bbk.cloud	vivo cloud backup and sync
+vivo	ecosystem	vivo Global Search	com.vivo.globalsearch	Home-screen swipe-down global search
+
+# ── Motorola ───────────────────────────────────────────────────────────────────
+motorola	safe	Moto App Box	com.motorola.brapps	Preinstalled partner app downloader
+motorola	safe	Moto App Bundles (PAKS)	com.motorola.paks,com.motorola.paks.notification	Partner app bundle installer and nag notifications
+motorola	safe	Moto Play Auto Installs	android.autoinstalls.config.motorola.layout,com.motorola.playautoinstallext	Auto-installs carrier/OEM shortcuts and Games folder links
+motorola	safe	Moto Smart Feed / Newsfeed	com.motorola.smartfeed	Fills launcher Games folder with Game picks and web-game ads
+motorola	safe	Moto Tips & Promo Notifications	com.motorola.ccc.notification	Tips, surveys, and promo notifications (never touches com.motorola.ccc.ota)
+motorola	ecosystem	Moto Gametime	com.motorola.gamemode	Gaming overlay and tools
+motorola	ecosystem	Moto Actions / Hub	com.motorola.moto	Moto gestures and personalization hub
+
+# ── Huawei / Honor (EMUI / MagicOS) ────────────────────────────────────────────
+huawei	safe	Huawei / Honor Browser	com.huawei.browser,com.hihonor.browser	OEM browser with news/ads
+huawei	safe	Huawei / Honor Magazine Unlock	com.huawei.magazine,com.hihonor.magazine	Lock-screen magazine stories feed
+huawei	safe	Huawei / Honor Tips	com.huawei.tips,com.hihonor.tips	Promotional tips and hints
+huawei	safe	Huawei HiFolder	com.huawei.hifolder	Suggested app folder promotions
+huawei	ecosystem	AppGallery / Honor App Market	com.huawei.appmarket,com.hihonor.appmarket	OEM app store (muted automatically if Google Play is absent)
+huawei	ecosystem	Huawei Cloud	com.huawei.hidisk	Huawei Cloud backup and drive
+
+# ── Transsion (Tecno / Infinix / itel) ─────────────────────────────────────────
+transsion	safe	AHA Games	net.bat.store	Preinstalled casual games store
+transsion	safe	HiOS / XOS Lock-Screen Magazine	com.transsion.magazineservice.hios,com.transsion.magazineservice.xos	Lock-screen stories feed
+transsion	safe	Palm Store	com.transsnet.store	Preinstalled app store with promo notifications
+transsion	safe	Transsion Chrome Customizations	com.transsion.chromecustomization	Partner Chrome bookmarks and search overrides
+transsion	ecosystem	HiOS / XOS Carlcare & Themes	com.transsion.carlcare,com.transsion.themes	Support and theme hub
+
+# ── Lenovo / Nothing / CMF ─────────────────────────────────────────────────────
+lenovo	safe	Lenovo Tips	com.tblenovo.lenovotips	Promotional tips app
+lenovo	ecosystem	Lenovo App Store	com.lenovo.leos.appstore	OEM app store
