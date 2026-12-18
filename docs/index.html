@@ -390,6 +390,10 @@
               <span>Smooth UI (<code>--smooth-ui</code> SystemUI + Launcher)</span>
             </label>
             <label class="toggle-row">
+              <input type="checkbox" id="chkAutoTune" checked>
+              <span>Auto-Tune Alerts, Cache &amp; Scans (<code>--auto-tune</code>)</span>
+            </label>
+            <label class="toggle-row">
               <input type="checkbox" id="chkBgRestrict">
               <span>Restrict detected background CPU hogs (<code>--bg-restrict</code>)</span>
             </label>
@@ -575,6 +579,7 @@ sudo apt update && sudo apt install -y android-tools-adb && sh debloat.sh</code>
       cmdMode: "sh",
       dexMode: "speed-profile",
       smoothUi: true,
+      autoTune: true,
       bgRestrict: false,
       dryRun: false,
       selected: new Set(APPS.filter(a => a.tier === "safe").map(a => a.id))
@@ -662,8 +667,8 @@ sudo apt update && sudo apt install -y android-tools-adb && sh debloat.sh</code>
       const brandPs = state.brandFilter !== "all" && state.brandFilter !== "universal" ? ` -Brand ${state.brandFilter}` : "";
       const dexFlagSh = state.dexMode === "none" ? "--no-dexopt" : `--dex-mode ${state.dexMode}`;
       const dexFlagPs = state.dexMode === "none" ? "-NoDexopt" : `-DexMode ${state.dexMode}`;
-      const smoothSh = state.smoothUi ? " --smooth-ui" : "";
-      const smoothPs = state.smoothUi ? " -SmoothUi" : "";
+      const smoothSh = state.autoTune ? " --auto-tune" : (state.smoothUi ? " --smooth-ui" : "");
+      const smoothPs = state.autoTune ? " -AutoTune" : (state.smoothUi ? " -SmoothUi" : "");
       const bgSh = state.bgRestrict ? " --bg-restrict" : "";
       const bgPs = state.bgRestrict ? " -BgRestrict" : "";
       const drySh = state.dryRun ? " --dry-run" : "";
@@ -788,6 +793,7 @@ sudo apt update && sudo apt install -y android-tools-adb && sh debloat.sh</code>
 
     $("dexModeSelect").addEventListener("change", e => { state.dexMode = e.target.value; renderBuilder(); });
     $("chkSmoothUi").addEventListener("change", e => { state.smoothUi = e.target.checked; renderBuilder(); });
+    $("chkAutoTune").addEventListener("change", e => { state.autoTune = e.target.checked; if (e.target.checked) { state.smoothUi = true; $("chkSmoothUi").checked = true; } renderBuilder(); });
     $("chkBgRestrict").addEventListener("change", e => { state.bgRestrict = e.target.checked; renderBuilder(); });
     $("btnDryRunToggle").addEventListener("click", () => { state.dryRun = !state.dryRun; renderBuilder(); });
 

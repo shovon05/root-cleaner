@@ -26,6 +26,10 @@ FALLBACK_MODE="ask"
 MUTE_STORES=1
 BG_RESTRICT=0
 SMOOTH_UI=0
+FIX_NOTIFICATIONS=0
+CLEAN_CACHE=0
+TUNE_BATTERY=0
+EXTRA_NOTIFY_PKGS=""
 DRY_RUN=0
 DEX_MODE="speed-profile"
 DEX_ONLY=0
@@ -83,6 +87,11 @@ Options:
   --no-mute-stores   Do not mute notifications on protected/refused OEM app stores
   --bg-restrict      Restrict background activity on detected CPU hogs & rare apps
   --smooth-ui        Speed-compile SystemUI & active launcher for silky animations
+  --fix-notifications  Whitelist & allow Autostart for installed chat/call/email apps
+  --notify-pkg PKG   Include extra app package(s) (comma-separated) in notification fix
+  --clean-cache      Trim rebuildable app caches safely (pm trim-caches 999G)
+  --tune-battery     Disable always-on background Wi-Fi/Cast scans (manual stays working)
+  --auto-tune        Recommended preset: --smooth-ui + --fix-notifications + --clean-cache + --tune-battery
   --dex-only         Skip debloating and only run ART/Dex optimization
   --dex-mode MODE    Dex mode: speed-profile (default) | speed | bg-dexopt | none
   --no-dexopt        Skip ART/Dex optimization (same as --dex-mode none)
@@ -140,6 +149,23 @@ while [ "$#" -gt 0 ]; do
         --no-mute-stores) MUTE_STORES=0 ;;
         --bg-restrict)    BG_RESTRICT=1 ;;
         --smooth-ui)      SMOOTH_UI=1 ;;
+        --fix-notifications) FIX_NOTIFICATIONS=1 ;;
+        --clean-cache)    CLEAN_CACHE=1 ;;
+        --tune-battery)   TUNE_BATTERY=1 ;;
+        --auto-tune)
+            SMOOTH_UI=1
+            FIX_NOTIFICATIONS=1
+            CLEAN_CACHE=1
+            TUNE_BATTERY=1
+            ;;
+        --notify-pkg|--notify-pkgs)
+            shift
+            [ "$#" -gt 0 ] && [ -n "$1" ] || { err "--notify-pkg requires a package name"; exit 1; }
+            EXTRA_NOTIFY_PKGS="$EXTRA_NOTIFY_PKGS $(printf '%s' "$1" | tr ',' ' ')"
+            ;;
+        --notify-pkg=*|--notify-pkgs=*)
+            EXTRA_NOTIFY_PKGS="$EXTRA_NOTIFY_PKGS $(printf '%s' "${1#*=}" | tr ',' ' ')"
+            ;;
         --dex-only)       DEX_ONLY=1 ;;
         --dex-mode)
             shift
@@ -793,19 +819,22 @@ finalize_rollback_files() {
 log_csv() {
     now_t=$(date '+%H:%M:%S' 2>/dev/null || printf '00:00:00')
     clean_res=$(printf '%s' "$4" | tr '\n,' '; ')
-    printf '%s,%s,%s,%s,%s\n' "$now_t" "$1" "$2" "$3" "$clean_res" >> "$REMOVAL_CSV"
+    [ -n "${REMOVAL_CSV:-}" ] && printf '%s,%s,%s,%s,%s\n' "$now_t" "$1" "$2" "$3" "$clean_res" >> "$REMOVAL_CSV"
 }
 
 # ── Restore helper ───────────────────────────────────────────────────────────
 run_restore() {
     target="$1"
     if [ -z "$target" ]; then
-        if [ -f "$BACKUP_DIR/debloat-backup-latest.txt" ]; then
+        if [ -f "$BACKUP_DIR/debloat-backup-latest.txt" ] && grep -q '^[^#]' "$BACKUP_DIR/debloat-backup-latest.txt" 2>/dev/null; then
             target="$BACKUP_DIR/debloat-backup-latest.txt"
             info "Using latest backup manifest: $target"
         elif [ -f "$BACKUP_DIR/rollback.sh" ]; then
             target="$BACKUP_DIR/rollback.sh"
-            info "Using latest rollback.sh: $target"
+            info "Using latest rollback script: $target"
+        elif [ -f "$BACKUP_DIR/debloat-backup-latest.txt" ]; then
+            target="$BACKUP_DIR/debloat-backup-latest.txt"
+            info "Using latest backup manifest: $target"
         else
             err "No backup manifest found. Pass a package name or file: --restore <pkg|file>"
             exit 1
@@ -813,7 +842,7 @@ run_restore() {
     fi
 
     # If user passed a rollback.sh directly, execute its adb restore commands cleanly
-    if [ -f "$target" ] && grep -q 'install-existing\|pm enable\|pm unhide\|appops set' "$target" 2>/dev/null; then
+    if [ -f "$target" ] && grep -q 'install-existing\|pm enable\|pm unhide\|appops set\|deviceidle whitelist\|set-standby-bucket\|settings put\|settings delete\|compile --reset' "$target" 2>/dev/null; then
         info "Running restore commands from: $target"
         restored=0
         failed=0
@@ -1022,6 +1051,135 @@ apply_bg_restrict() {
     log_csv "$bg_pkg" "bg-restrict" "restrict" "Success"
 }
 
+# ── Notification, Cache, Battery & Smoothness Optimizers ─────────────────────
+KNOWN_NOTIFY_PKGS="
+com.whatsapp com.whatsapp.w4b
+org.telegram.messenger org.telegram.messenger.web org.thunderdog.challegram tw.nekomimi.nekogram nekox.messenger
+com.discord com.discord.neptune com.aliucord com.revenge.discord
+com.facebook.orca com.facebook.mlite
+com.google.android.gm com.microsoft.office.outlook de.tutao.tutanota ch.protonmail.android com.fsck.k9
+com.Slack com.microsoft.teams us.zoom.videomeetings
+org.thoughtcrime.securesms com.viber.voip jp.naver.line.android com.skype.raider
+"
+
+run_fix_notifications() {
+    [ "$FIX_NOTIFICATIONS" -eq 1 ] || return 0
+    printf '\n'
+    divider
+    printf '%b\n' "${BOLD}Fixing Instant Notifications & Calls (Doze / Standby / Autostart)${RESET}"
+    divider
+
+    if [ -z "${INSTALLED_RAW:-}" ]; then
+        INSTALLED_RAW=$(adb_cmd shell pm list packages --user 0 2>/dev/null | tr -d '\r' | sed -n 's/^package://p' || true)
+    fi
+
+    cur_wl=""
+    if [ "$DRY_RUN" -eq 0 ] && [ "$SDK_INT" -ge 23 ]; then
+        cur_wl=$(adb_cmd shell dumpsys deviceidle whitelist 2>/dev/null | tr -d '\r' || true)
+    fi
+
+    notify_cnt=0
+    for npkg in $KNOWN_NOTIFY_PKGS $EXTRA_NOTIFY_PKGS; do
+        [ -z "$npkg" ] && continue
+        printf '%s\n' "$INSTALLED_RAW" | grep -Fxq "$npkg" || continue
+
+        if [ "$DRY_RUN" -eq 1 ]; then
+            drylog "Would allow instant notifications & background wakeups: $npkg"
+            notify_cnt=$((notify_cnt + 1))
+            continue
+        fi
+
+        if [ "$SDK_INT" -ge 23 ]; then
+            case "$cur_wl" in
+                *",$npkg,"*) ;;
+                *)
+                    [ -n "${ROLLBACK_BODY:-}" ] && prepend_rollback_cmd "shell dumpsys deviceidle whitelist -$npkg"
+                    adb_cmd shell dumpsys deviceidle whitelist "+$npkg" >/dev/null 2>&1 || true
+                    ;;
+            esac
+        fi
+
+        if [ "$SDK_INT" -ge 30 ]; then
+            old_bkt=$(adb_cmd shell am get-standby-bucket "$npkg" 2>/dev/null | tr -d '\r' | tr -cd '0-9' || true)
+            if [ -n "$old_bkt" ] && [ "$old_bkt" -gt 10 ] 2>/dev/null; then
+                b_prev=""
+                case "$old_bkt" in
+                    20) b_prev="working_set" ;;
+                    30) b_prev="frequent" ;;
+                    40) b_prev="rare" ;;
+                    45|50) b_prev="rare" ;;
+                esac
+                [ -n "$b_prev" ] && [ -n "${ROLLBACK_BODY:-}" ] && prepend_rollback_cmd "shell am set-standby-bucket $npkg $b_prev"
+                adb_cmd shell am set-standby-bucket "$npkg" active >/dev/null 2>&1 || true
+            fi
+        fi
+
+        if [ "${BRAND_KEY:-}" = "xiaomi" ] && [ "$SDK_INT" -ge 24 ]; then
+            cur_miop=$(adb_cmd shell cmd appops get "$npkg" 10008 2>/dev/null | tr -d '\r' || true)
+            case "$cur_miop" in
+                *": allow"*) ;;
+                *)
+                    prev_miop="ignore"
+                    case "$cur_miop" in
+                        *default*|*"No operations"*) prev_miop="default" ;;
+                    esac
+                    [ -n "${ROLLBACK_BODY:-}" ] && prepend_rollback_cmd "shell cmd appops set $npkg 10008 $prev_miop"
+                    adb_cmd shell cmd appops set "$npkg" 10008 allow >/dev/null 2>&1 || true
+                    ;;
+            esac
+        fi
+
+        ok "Notification/call delivery ensured: $npkg"
+        log_csv "$npkg" "notify" "whitelist+active" "Success"
+        notify_cnt=$((notify_cnt + 1))
+    done
+
+    if [ "$notify_cnt" -eq 0 ]; then
+        info "No installed messaging/email packages matched built-in list (pass --notify-pkg <pkg> to include custom ones)."
+    fi
+}
+
+run_clean_cache() {
+    [ "$CLEAN_CACHE" -eq 1 ] || return 0
+    printf '\n'
+    info "Trimming rebuildable app caches (keeps logins & user data untouched)..."
+    if [ "$DRY_RUN" -eq 1 ]; then
+        drylog "Would run: adb shell pm trim-caches 999G"
+        return 0
+    fi
+    adb_cmd shell pm trim-caches 999G >/dev/null 2>&1 || true
+    log_csv "all" "cache" "trim-caches" "Success"
+    ok "App caches trimmed cleanly."
+}
+
+run_tune_battery() {
+    [ "$TUNE_BATTERY" -eq 1 ] || return 0
+    printf '\n'
+    info "Tuning background Wi-Fi/Cast scanning (keeps Always-On Display & Interconnectivity intact)..."
+    for kv in "wifi_scan_always_enabled:0:background Wi-Fi location scanning" "wifi_display_on:0:idle wireless display auto-search"; do
+        s_key=$(printf '%s' "$kv" | cut -d: -f1)
+        s_val=$(printf '%s' "$kv" | cut -d: -f2)
+        s_desc=$(printf '%s' "$kv" | cut -d: -f3-)
+        if [ "$DRY_RUN" -eq 1 ]; then
+            drylog "Would set global $s_key=$s_val ($s_desc)"
+            continue
+        fi
+        cur_val=$(adb_cmd shell settings get global "$s_key" 2>/dev/null | tr -d '\r' || true)
+        if [ "$cur_val" != "$s_val" ]; then
+            if [ -n "${ROLLBACK_BODY:-}" ]; then
+                if [ -z "$cur_val" ] || [ "$cur_val" = "null" ]; then
+                    prepend_rollback_cmd "shell settings delete global $s_key"
+                else
+                    prepend_rollback_cmd "shell settings put global $s_key $cur_val"
+                fi
+            fi
+            adb_cmd shell settings put global "$s_key" "$s_val" >/dev/null 2>&1 || true
+            log_csv "$s_key" "battery-tune" "global=$s_val" "Success"
+        fi
+        ok "Disabled idle $s_desc ($s_key=$s_val)"
+    done
+}
+
 # ── Dex & Smooth-UI Optimization Helper ──────────────────────────────────────
 run_dex_optimization() {
     mode="$1"
@@ -1102,27 +1260,34 @@ run_dex_optimization() {
     fi
 }
 
+run_life_optimizations() {
+    run_clean_cache
+    run_fix_notifications
+    run_tune_battery
+    run_dex_optimization "$DEX_MODE"
+}
+
 # ── Interactive menu ─────────────────────────────────────────────────────────
 prompt_interactive_menu() {
     printf '\n'
     printf '%b\n' "${BOLD}Choose what you want to do:${RESET}"
-    printf '  [1] Safe Debloat + Smooth UI (Recommended) — Removes ads/feeds/bloat, mutes stores, optimizes transitions\n'
-    printf '  [2] Safe + Ecosystem Debloat               — Also removes optional Google/OEM cloud & media apps\n'
-    printf '  [3] Full Debloat (All Tiers)               — Includes Caution apps (Dialer, SMS, Gallery, Updater)\n'
-    printf '  [4] Preview Only (Dry Run)                 — Scan phone and show what would change (zero edits)\n'
-    printf '  [5] Smoothness & Dexopt Only               — Optimize app launches & UI transitions without removing apps\n'
-    printf '  [6] Restore Apps                           — Undo changes from last backup / rollback\n'
+    printf '  [1] Safe Debloat + Full Auto-Tune (Recommended) — Removes ads/bloat, fixes messaging alerts, cleans cache, optimizes UI\n'
+    printf '  [2] Safe + Ecosystem Debloat                    — Also removes optional Google/OEM cloud & media apps\n'
+    printf '  [3] Full Debloat (All Tiers)                    — Includes Caution apps (Dialer, SMS, Gallery, Updater)\n'
+    printf '  [4] Preview Only (Dry Run)                      — Scan phone and show what would change (zero edits)\n'
+    printf '  [5] Optimize Only (No App Removal)              — Fix messaging alerts, clean cache, tune battery & dexopt\n'
+    printf '  [6] Restore Apps / Undo Changes                 — Restore apps or undo last optimization from rollback\n'
     printf '  [0] Exit\n\n'
     printf 'Enter choice [1]: '
     read -r menu_choice
     [ -z "$menu_choice" ] && menu_choice=1
 
     case "$menu_choice" in
-        1) TIER="safe"; SMOOTH_UI=1 ;;
-        2) TIER="ecosystem"; SMOOTH_UI=1 ;;
+        1) TIER="safe"; SMOOTH_UI=1; FIX_NOTIFICATIONS=1; CLEAN_CACHE=1; TUNE_BATTERY=1 ;;
+        2) TIER="ecosystem"; SMOOTH_UI=1; FIX_NOTIFICATIONS=1; CLEAN_CACHE=1; TUNE_BATTERY=1 ;;
         3) TIER="all" ;;
         4) TIER="safe"; DRY_RUN=1 ;;
-        5) DEX_ONLY=1; SMOOTH_UI=1 ;;
+        5) DEX_ONLY=1; SMOOTH_UI=1; FIX_NOTIFICATIONS=1; CLEAN_CACHE=1; TUNE_BATTERY=1 ;;
         6) RESTORE_MODE=1 ;;
         0) exit 0 ;;
         *) err "Invalid choice: $menu_choice"; exit 1 ;;
@@ -1212,13 +1377,15 @@ fi
 discover_protected_roles
 
 if [ "$DEX_ONLY" -eq 1 ]; then
-    if [ "$DRY_RUN" -eq 0 ] && [ "$SMOOTH_UI" -eq 1 ]; then
+    need_rb=0
+    if [ "$DRY_RUN" -eq 0 ] && { [ "$SMOOTH_UI" -eq 1 ] || [ "$FIX_NOTIFICATIONS" -eq 1 ] || [ "$CLEAN_CACHE" -eq 1 ] || [ "$TUNE_BATTERY" -eq 1 ]; }; then
         init_session_files
+        need_rb=1
     fi
-    run_dex_optimization "$DEX_MODE"
-    if [ "$DRY_RUN" -eq 0 ] && [ "$SMOOTH_UI" -eq 1 ] && [ -n "${ROLLBACK_BODY:-}" ]; then
+    run_life_optimizations
+    if [ "$need_rb" -eq 1 ] && [ -n "${ROLLBACK_BODY:-}" ]; then
         finalize_rollback_files
-        info "Smooth-UI reset script saved to: $ROLLBACK_SH"
+        info "Rollback scripts saved: $ROLLBACK_SH  and  $ROLLBACK_BAT"
     fi
     exit 0
 fi
@@ -1394,14 +1561,21 @@ divider
 
 if [ "$match_count" -eq 0 ]; then
     ok "No matching bloatware packages are currently installed for user 0."
-    if [ "$BG_RESTRICT" -eq 1 ] && [ -n "$CPU_HOGS" ]; then
+    need_opt_rb=0
+    if [ "$DRY_RUN" -eq 0 ] && { { [ "$BG_RESTRICT" -eq 1 ] && [ -n "$CPU_HOGS" ]; } || [ "$SMOOTH_UI" -eq 1 ] || [ "$FIX_NOTIFICATIONS" -eq 1 ] || [ "$CLEAN_CACHE" -eq 1 ] || [ "$TUNE_BATTERY" -eq 1 ]; }; then
         init_session_files
+        need_opt_rb=1
+    fi
+    if [ "$BG_RESTRICT" -eq 1 ] && [ -n "$CPU_HOGS" ]; then
         for hog in $CPU_HOGS; do
             apply_bg_restrict "$hog"
         done
-        finalize_rollback_files
     fi
-    run_dex_optimization "$DEX_MODE"
+    run_life_optimizations
+    if [ "$need_opt_rb" -eq 1 ] && [ -n "${ROLLBACK_BODY:-}" ]; then
+        finalize_rollback_files
+        info "Rollback scripts saved: $ROLLBACK_SH  and  $ROLLBACK_BAT"
+    fi
     exit 0
 fi
 
@@ -1433,7 +1607,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
     if [ "$BG_RESTRICT" -eq 1 ] && [ -n "$CPU_HOGS" ]; then
         for hog in $CPU_HOGS; do apply_bg_restrict "$hog"; done
     fi
-    run_dex_optimization "$DEX_MODE"
+    run_life_optimizations
     exit 0
 fi
 
@@ -1631,8 +1805,8 @@ printf '\n'
 divider
 ok "Debloat summary: $removed_count uninstalled | $disabled_count disabled/hidden | $muted_count muted | $refused_count refused"
 
-# ── Optimization (ART/Dex + Optional Smooth-UI) ──────────────────────────────
-run_dex_optimization "$DEX_MODE"
+# ── Optimization (Cache, Notifications, Battery Scan, ART/Dex, Smooth-UI) ─────
+run_life_optimizations
 
 finalize_rollback_files
 info "Rollback scripts saved: $ROLLBACK_SH  and  $ROLLBACK_BAT"
@@ -1677,6 +1851,7 @@ cat > "$REPORT_MD" <<EOF
 - **Muted (stores / lock-screen hook):** $muted_count
 - **Refused by phone:** $refused_count
 - **Dex Optimization Mode:** $DEX_MODE (Smooth-UI: $SMOOTH_UI)
+- **Notification Fix / Cache Trim / Battery Tune:** ${FIX_NOTIFICATIONS} / ${CLEAN_CACHE} / ${TUNE_BATTERY}
 
 ## Manual Ad & Animation Switches (Optional)
 

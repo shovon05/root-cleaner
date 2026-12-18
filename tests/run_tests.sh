@@ -298,6 +298,8 @@ if [ "\$1" = "shell" ]; then
                 printf 'package:com.android.phone\r\n'
                 printf 'package:com.android.phone.cust.overlay.miui\r\n'
                 printf 'package:com.whatsapp\r\n'
+                printf 'package:tw.nekomimi.nekogram\r\n'
+                printf 'package:com.Slack\r\n'
             fi
             ;;
         "pm list packages --user 0 -s")
@@ -322,11 +324,32 @@ if [ "\$1" = "shell" ]; then
         "pm revoke "*)
             printf '%s\n' "\$*" >> "$logdir/muted.log"
             ;;
+        "cmd appops get "*)
+            printf 'MIUIOP(10008): ignore\r\n'
+            ;;
         "cmd appops set "*)
             printf '%s\n' "\$*" >> "$logdir/appops.log"
             ;;
+        "am get-standby-bucket "*)
+            printf '40\r\n'
+            ;;
         "am set-standby-bucket "*)
             printf '%s\n' "\$*" >> "$logdir/buckets.log"
+            ;;
+        "dumpsys deviceidle whitelist")
+            printf 'system,com.google.android.gms,10161\r\n'
+            ;;
+        "dumpsys deviceidle whitelist "*)
+            printf '%s\n' "\$*" >> "$logdir/whitelist.log"
+            ;;
+        "pm trim-caches "*)
+            printf '%s\n' "\$*" >> "$logdir/trim.log"
+            ;;
+        "settings get global "*)
+            printf '1\r\n'
+            ;;
+        "settings put global "*)
+            printf '%s\n' "\$*" >> "$logdir/settings.log"
             ;;
         "cmd package install-existing --user 0 "*)
             for arg in "\$@"; do last="\$arg"; done
@@ -794,6 +817,47 @@ test_debloat_universal_brands_and_fallbacks() {
     assert_contains "$app3" "com.coloros.pictorial SYSTEM_ALERT_WINDOW ignore" "com.coloros.pictorial restricted via appops"
 }
 
+test_debloat_auto_tune_and_notifications() {
+    sb=$(setup_adb_sandbox "auto_tune")
+    out=$(NO_COLOR=1 DEBLOAT_LOG_DIR="$sb/backups" PATH="$sb/bin:$PATH" \
+        sh "$REPO_DIR/debloat.sh" --dex-only --auto-tune --yes 2>&1)
+    rc=$?
+    assert_eq "$rc" "0" "debloat.sh --dex-only --auto-tune exits 0"
+    assert_exists "$sb/logs/trim.log" "Cache trim executed"
+    assert_exists "$sb/logs/whitelist.log" "DeviceIdle whitelist executed"
+    assert_exists "$sb/logs/buckets.log" "Standby buckets updated"
+    assert_exists "$sb/logs/appops.log" "Xiaomi Autostart appops updated"
+    assert_exists "$sb/logs/settings.log" "Battery scan settings updated"
+    assert_exists "$sb/backups/rollback.sh" "Rollback script created for auto-tune"
+    assert_exists "$sb/backups/rollback.bat" "Windows rollback script created for auto-tune"
+
+    wl=$(cat "$sb/logs/whitelist.log")
+    bkt=$(cat "$sb/logs/buckets.log")
+    app=$(cat "$sb/logs/appops.log")
+    cfg=$(cat "$sb/logs/settings.log")
+    rb=$(cat "$sb/backups/rollback.sh")
+
+    assert_contains "$wl" "+com.whatsapp" "WhatsApp whitelisted in Doze"
+    assert_contains "$wl" "+tw.nekomimi.nekogram" "Nekogram whitelisted in Doze"
+    assert_contains "$wl" "+com.Slack" "Slack whitelisted in Doze"
+    assert_contains "$bkt" "com.whatsapp active" "WhatsApp standby bucket promoted to active"
+    assert_contains "$app" "com.whatsapp 10008 allow" "Xiaomi MIUIOP 10008 allowed for WhatsApp"
+    assert_contains "$cfg" "wifi_scan_always_enabled 0" "Background Wi-Fi scan disabled"
+    assert_contains "$cfg" "wifi_display_on 0" "Idle wireless display scan disabled"
+    assert_contains "$rb" "whitelist -com.whatsapp" "Rollback includes Doze un-whitelist"
+    assert_contains "$rb" "set-standby-bucket com.whatsapp rare" "Rollback restores prior standby bucket"
+    assert_contains "$rb" "cmd appops set com.whatsapp 10008 ignore" "Rollback restores MIUIOP mode"
+    assert_contains "$rb" "settings put global wifi_scan_always_enabled 1" "Rollback restores Wi-Fi scan setting"
+
+    # No-arg --restore after optimize-only falls back to rollback.sh (not empty manifest)
+    out_r=$(NO_COLOR=1 DEBLOAT_LOG_DIR="$sb/backups" PATH="$sb/bin:$PATH" sh "$REPO_DIR/debloat.sh" --restore 2>&1)
+    rc_r=$?
+    assert_eq "$rc_r" "0" "No-arg --restore after auto-tune exits 0"
+    assert_contains "$out_r" "Executed: shell" "Restore executed rollback commands from rollback.sh"
+    wl2=$(cat "$sb/logs/whitelist.log")
+    assert_contains "$wl2" "-com.whatsapp" "Restore undid Doze whitelist"
+}
+
 # ── Execute All Tests ────────────────────────────────────────────────────────
 printf '=== root-cleaner test suite ===\n'
 
@@ -809,6 +873,7 @@ run_test "debloat.sh dry-run & safe tier + dexopt" test_debloat_dry_run_and_safe
 run_test "debloat.sh all tier, core protection & restore" test_debloat_all_tier_phone_protection_and_restore
 run_test "debloat.sh unauthorized guard & standalone fallback" test_debloat_unauthorized_and_standalone
 run_test "debloat.sh universal brands, Android 17 & smooth-ui" test_debloat_universal_brands_and_fallbacks
+run_test "debloat.sh auto-tune notifications, cache trim & battery scan" test_debloat_auto_tune_and_notifications
 
 printf '\n=== Summary ===\n'
 printf 'Tests run: %d | Assertions passed: %d | Assertions failed: %d\n' \

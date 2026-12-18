@@ -2,6 +2,20 @@
 
 All notable changes to **root-cleaner** will be documented in this file.
 
+## [1.2.0] - 2026-12-18
+
+### Added
+- **Zero-Friction Daily Driver Optimizations (`debloat.sh` & `debloat.ps1`)**:
+  - `--fix-notifications` / `-FixNotifications` (+ `--notify-pkg` / `-NotifyPkg`): Auto-detects installed messaging, VoIP, and email apps (`WhatsApp`, `Telegram`/`Nekogram`, `Discord`/`Neptune`, `Messenger`, `Gmail`, `Slack`, `Tuta`, `Signal`, etc.), adds Doze exemptions, promotes standby buckets to `active`, and enables HyperOS/MIUI Autostart (`10008`) with full LIFO rollback.
+  - `--clean-cache` / `-CleanCache`: Runs `pm trim-caches 999G` safely without touching logins or user data.
+  - `--tune-battery` / `-TuneBattery`: Disables always-on background Wi-Fi location scanning and idle Wireless Display polling while preserving manual Wi-Fi/Cast, Always-On Display, and calm `1.0x` animation speed.
+  - `--auto-tune` / `-AutoTune`: One-shot preset combining `--smooth-ui`, `--fix-notifications`, `--clean-cache`, and `--tune-battery` (also enabled by default in Interactive Menu `[1]`, `[2]`, and `[5]`).
+  - Enhanced `--restore` / `-Restore` to automatically fall back to `rollback.sh` / `rollback.bat` after optimize-only sessions with zero uninstalled packages.
+
+### Fixed
+- Excluded kernel interrupt/worker threads (`[...]`) from `top` CPU hog detection in `debloat.sh`.
+- Expanded `tests/run_tests.sh` to **13 test suites** covering `--auto-tune`, notification unblocking, cache trimming, battery scan tuning, and automatic rollback restore.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

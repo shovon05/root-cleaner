@@ -108,12 +108,12 @@ When `root-cleaner` connects to your phone, it shows 6 simple choices:
 
 | Choice | Best For | What It Does |
 | --- | --- | --- |
-| **`[1]` Safe Debloat + Smooth UI** *(Recommended)* | Almost everyone | Removes Glance lock-screen ads, ad daemons, preinstalled Meta/Microsoft/OEM junk, silences nagging OEM app stores, and optimizes app & UI smoothness without hurting battery. |
+| **`[1]` Safe Debloat + Full Auto-Tune** *(Recommended)* | Almost everyone | Removes Glance lock-screen ads, ad daemons, preinstalled Meta/OEM junk, silences nagging OEM app stores, fixes delayed messaging/email alerts, trims rebuildable cache, disables idle Wi-Fi/Cast scans, and optimizes UI smoothness. |
 | **`[2]` Safe + Ecosystem Debloat** | Minimalists | Everything in `[1]`, **plus** optional Google/OEM cloud & media apps (`YouTube`, `YouTube Music`, `Chrome`, `Meet`, `Google One`, `Xiaomi Cloud`, `Bixby`, etc.). |
 | **`[3]` Full Debloat (All Tiers)** | Advanced users | Includes **Caution** apps (`Contacts/Dialer`, `SMS`, `Gallery`, `Updater`). Only pick this if you already installed replacement apps! |
 | **`[4]` Preview Only (Dry Run)** | Curious / nervous users | Scans your phone and prints what *would* be cleaned without touching anything at all. |
-| **`[5]` Smoothness & Dexopt Only** | Already clean phones | Keeps all your apps, optimizes Android's app compiler (`speed-profile`), and smooths SystemUI + launcher animations. |
-| **`[6]` Restore Apps** | Undo button | Brings back apps from your last backup! |
+| **`[5]` Optimize Only (No App Removal)** | Already clean phones | Keeps every app intact, fixes delayed chat/call notifications (`--fix-notifications`), trims rebuildable caches (`--clean-cache`), turns off idle background Wi-Fi/Cast scans (`--tune-battery`), and optimizes ART/UI smoothness. |
+| **`[6]` Restore Apps / Undo Changes** | Undo button | Brings back uninstalled apps or undoes your last optimization from rollback! |
 
 Just press **Enter** (or type `1` and press **Enter**) for the recommended option!
 
@@ -129,9 +129,11 @@ Just press **Enter** (or type `1` and press **Enter**) for the recommended optio
 
 `root-cleaner` keeps your phone **snappy without draining battery or breaking animations**:
 
-- **`--smooth-ui` (included in Menu 1, 2, and 5):** Compiles `com.android.systemui` and your active home launcher using Android's `speed` filter so opening the notification shade, swiping home, and switching apps runs cleanly without micro-stutters.
-- **`--dex-mode speed-profile` (default):** Compiles only the parts of apps you actually use, giving fast launches while keeping storage usage and battery drain low.
-- **`--bg-restrict` (optional):** Automatically detects any background app hogging >= 30% CPU (like Link to Windows or idle store services) and restricts its background wakeups while keeping it usable when you tap it.
+- **`--smooth-ui` (included in Menu 1, 2, and 5):** Compiles `com.android.systemui` and your active home launcher using Android's `speed` filter so opening the notification shade, swiping home, and switching apps runs cleanly without micro-stutters (keeps your calm default `1.0x` transition pace!).
+- **`--dex-mode speed-profile` (default):** Compiles only the parts of apps you actually use (via ART usage profiles), giving fast launches while keeping storage usage and battery drain low. Apps you haven't opened yet stay lightweight until Android's background dexopt promotes them after use.
+- **`--fix-notifications` (included in `--auto-tune`, Menu 1, 2, and 5):** Automatically detects installed chat, VoIP, and email apps (`WhatsApp`, `Telegram`/`Nekogram`, `Discord`/`Neptune`, `Messenger`, `Gmail`, `Slack`, `Tuta`, `Signal`, etc.), exempts them from aggressive Doze delays, promotes standby buckets to `active`, and enables Xiaomi/HyperOS Autostart (`10008`).
+- **`--clean-cache` & `--tune-battery` (included in `--auto-tune`):** Trims rebuildable app caches (`pm trim-caches 999G` without touching logins/files) and turns off idle always-on Wi-Fi/wireless-display background scanning (manual Wi-Fi and Cast continue working normally).
+- **`--bg-restrict` (optional):** Automatically detects any background app hogging >= 30% CPU (excluding kernel threads) and restricts its background wakeups while keeping it usable when you tap it.
 - **Want zero animations?** Don't use Developer Options animation scales (many phones reset them!). Instead, turn on **Settings → Accessibility → Remove animations** (or **Color and motion → Remove animations**), which stays saved forever.
 
 ---

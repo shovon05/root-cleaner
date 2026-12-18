@@ -24,7 +24,7 @@ Clean **any Android phone** (Xiaomi, Samsung, OPPO, realme, OnePlus, vivo, iQOO,
 
 | File | Platform | What It Does | Root Needed |
 | --- | --- | --- | --- |
-| [`debloat.sh`](debloat.sh) | macOS, Linux, Git Bash, WSL | Universal ADB debloater (auto-detects brand/SDK 21–37+, role safety net, fallback disable/bg-restrict, store muting, `--smooth-ui`, `rollback.sh` + `rollback.bat`, `report.md`) | **No** |
+| [`debloat.sh`](debloat.sh) | macOS, Linux, Git Bash, WSL | Universal ADB debloater & auto-tuner (brand/SDK 21–37+, role safety net, fallback disable/bg-restrict, `--auto-tune`, `--fix-notifications`, `--clean-cache`, `--tune-battery`, `--smooth-ui`, `rollback.sh` + `rollback.bat`) | **No** |
 | [`debloat.ps1`](debloat.ps1) | Windows (PowerShell 5.1+ / 7+) | Full Windows PowerShell equivalent (UTF-8 no-BOM rollback scripts, WinGet/Platform-Tools auto-discovery) | **No** |
 | [`debloat-windows.bat`](debloat-windows.bat) | Windows | Double-click launcher for `debloat.ps1` | **No** |
 | [`bloatware-universal.tsv`](bloatware-universal.tsv) | Cross-platform | Universal multi-manufacturer catalog (200+ package patterns across 9 brand profiles) | — |
@@ -82,25 +82,28 @@ Double-click [`debloat-windows.bat`](debloat-windows.bat) or run in PowerShell:
 # Preview matching bloatware for your connected phone without changing anything
 sh debloat.sh --dry-run --tier safe
 
-# Safe debloat + smooth SystemUI/Launcher transitions + background CPU-hog guard
-sh debloat.sh --tier safe --smooth-ui --bg-restrict --yes
+# Safe debloat + full auto-tune (notifications, cache trim, battery scans, smooth UI, CPU hogs)
+sh debloat.sh --tier safe --auto-tune --bg-restrict --yes
+
+# Fix delayed notifications/calls, clean rebuildable caches, tune scans & dexopt (no app removal)
+sh debloat.sh --dex-only --auto-tune --dex-mode speed-profile
+
+# Include an extra custom chat/email app package in instant-notification whitelisting
+sh debloat.sh --dex-only --fix-notifications --notify-pkg com.example.chat
 
 # Override detected brand (e.g., samsung, oppo, vivo, motorola, xiaomi, all)
-sh debloat.sh --brand samsung --tier safe --smooth-ui
-
-# Smoothness & ART/Dex optimization only (no app removal)
-sh debloat.sh --dex-only --dex-mode speed-profile --smooth-ui
+sh debloat.sh --brand samsung --tier safe --auto-tune
 
 # Undo everything from the latest rollback script or backup manifest
 sh ~/.root-cleaner/rollback.sh
-sh debloat.sh --restore ~/.root-cleaner/debloat-backup-latest.txt
+sh debloat.sh --restore
 ```
 
 Windows PowerShell equivalents:
 ```powershell
 .\debloat.ps1 -DryRun -Tier safe
-.\debloat.ps1 -Tier safe -SmoothUi -BgRestrict -Yes
-.\debloat.ps1 -DexOnly -DexMode speed-profile -SmoothUi
+.\debloat.ps1 -Tier safe -AutoTune -BgRestrict -Yes
+.\debloat.ps1 -DexOnly -AutoTune -DexMode speed-profile
 .\debloat.ps1 -RestoreLatest
 ```
 

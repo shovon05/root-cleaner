@@ -37,6 +37,11 @@ param(
     [switch]$NoMuteStores,
     [switch]$BgRestrict,
     [switch]$SmoothUi,
+    [switch]$FixNotifications,
+    [switch]$CleanCache,
+    [switch]$TuneBattery,
+    [switch]$AutoTune,
+    [string]$NotifyPkg = "",
 
     [ValidateSet("speed-profile", "speed", "bg-dexopt", "none")]
     [string]$DexMode = "speed-profile",
@@ -58,6 +63,12 @@ $ErrorActionPreference = "Continue"
 if ($NoDexopt) {
     $DexMode = "none"
 }
+if ($AutoTune) {
+    $SmoothUi = $true
+    $FixNotifications = $true
+    $CleanCache = $true
+    $TuneBattery = $true
+}
 $MuteStores = -not $NoMuteStores
 
 if ($Help) {
@@ -74,6 +85,11 @@ Options:
   -NoMuteStores      Do not mute notifications on protected/refused OEM app stores
   -BgRestrict        Restrict background wakeups on detected CPU hogs
   -SmoothUi          Speed-compile SystemUI & active launcher for fluid transitions
+  -FixNotifications  Whitelist & allow Autostart for installed chat/call/email apps
+  -NotifyPkg <pkgs>  Comma-separated extra package(s) to include in -FixNotifications
+  -CleanCache        Trim rebuildable app caches safely (pm trim-caches 999G)
+  -TuneBattery       Disable always-on background Wi-Fi/Cast scans (manual stays working)
+  -AutoTune          Recommended preset: -SmoothUi -FixNotifications -CleanCache -TuneBattery
   -DexOnly           Skip debloating and only run ART/Dex optimization
   -DexMode <mode>    speed-profile (default) | speed | bg-dexopt | none
   -NoDexopt          Skip ART/Dex optimization
@@ -570,13 +586,19 @@ function Invoke-RestorePackages([string]$Target) {
     if (-not $Target) {
         $latest = Join-Path $BackupDir "debloat-backup-latest.txt"
         $rb = Join-Path $BackupDir "rollback.bat"
-        if (Test-Path $latest) { $Target = $latest }
+        $hasPkgs = $false
+        if (Test-Path $latest) {
+            $nonComments = Get-Content $latest | Where-Object { $_ -and -not $_.Trim().StartsWith("#") }
+            if ($nonComments.Count -gt 0) { $hasPkgs = $true }
+        }
+        if ($hasPkgs) { $Target = $latest }
         elseif (Test-Path $rb) { $Target = $rb }
+        elseif (Test-Path $latest) { $Target = $latest }
         else { Write-Err "No backup manifest found. Pass -Restore <file_or_package>."; exit 1 }
         Write-Info "Using latest backup: $Target"
     }
 
-    if ((Test-Path $Target) -and ((Get-Content $Target -Raw) -match "install-existing|pm enable|pm unhide|appops set")) {
+    if ((Test-Path $Target) -and ((Get-Content $Target -Raw) -match "install-existing|pm enable|pm unhide|appops set|deviceidle whitelist|set-standby-bucket|settings put|settings delete|compile --reset")) {
         $lines = Get-Content -Path $Target | ForEach-Object { ($_ -replace "`r", "").Trim() }
         $count = 0
         foreach ($l in $lines) {
@@ -679,6 +701,128 @@ function Invoke-DexOptimization([string]$Mode, [int]$SdkInt, [string]$HomeLaunch
     }
 }
 
+$script:KnownNotifyPkgs = @(
+    "com.whatsapp", "com.whatsapp.w4b",
+    "org.telegram.messenger", "org.telegram.messenger.web", "org.thunderdog.challegram", "tw.nekomimi.nekogram", "nekox.messenger",
+    "com.discord", "com.discord.neptune", "com.aliucord", "com.revenge.discord",
+    "com.facebook.orca", "com.facebook.mlite",
+    "com.google.android.gm", "com.microsoft.office.outlook", "de.tutao.tutanota", "ch.protonmail.android", "com.fsck.k9",
+    "com.Slack", "com.microsoft.teams", "us.zoom.videomeetings",
+    "org.thoughtcrime.securesms", "com.viber.voip", "jp.naver.line.android", "com.skype.raider"
+)
+
+function Invoke-FixNotifications([string[]]$InstalledPkgs, [int]$SdkInt, [string]$BrandKey) {
+    if (-not $FixNotifications) { return }
+    Write-Host ""
+    Write-Divider
+    Write-Host "Fixing Instant Notifications & Calls (Doze / Standby / Autostart)" -ForegroundColor White
+    Write-Divider
+
+    if (-not $InstalledPkgs -or $InstalledPkgs.Count -eq 0) {
+        $InstalledPkgs = @()
+        foreach ($l in (Invoke-Adb @("shell", "pm", "list", "packages", "--user", "0"))) {
+            $c = ($l -replace "`r", "").Trim()
+            if ($c.StartsWith("package:")) { $InstalledPkgs += $c.Substring(8) }
+        }
+    }
+
+    $instSet = @{}
+    foreach ($p in $InstalledPkgs) { if ($p) { $instSet[$p] = $true } }
+    $targets = New-Object System.Collections.Generic.List[string]
+    foreach ($p in $script:KnownNotifyPkgs) { $targets.Add($p) }
+    if ($NotifyPkg) {
+        foreach ($ep in ($NotifyPkg -split ",")) {
+            $t = $ep.Trim()
+            if ($t) { $targets.Add($t) }
+        }
+    }
+
+    $curWl = if (-not $DryRun -and $SdkInt -ge 23) { (Invoke-Adb @("shell", "dumpsys", "deviceidle", "whitelist") | Out-String) } else { "" }
+    $cnt = 0
+    foreach ($npkg in ($targets | Select-Object -Unique)) {
+        if (-not $instSet.ContainsKey($npkg)) { continue }
+        if ($DryRun) {
+            Write-Dry "Would allow instant notifications & background wakeups: $npkg"
+            $cnt++; continue
+        }
+        if ($SdkInt -ge 23 -and ($curWl -notmatch ",$([regex]::Escape($npkg)),")) {
+            Add-RollbackHead "shell dumpsys deviceidle whitelist -$npkg"
+            Invoke-Adb @("shell", "dumpsys", "deviceidle", "whitelist", "+$npkg") | Out-Null
+        }
+        if ($SdkInt -ge 30) {
+            $oldB = ((Invoke-Adb @("shell", "am", "get-standby-bucket", $npkg) | Out-String) -replace "[^\d]", "")
+            if ($oldB -and ([int]$oldB -gt 10)) {
+                $bMap = @{ "20" = "working_set"; "30" = "frequent"; "40" = "rare"; "45" = "rare"; "50" = "rare" }
+                if ($bMap.ContainsKey($oldB)) { Add-RollbackHead "shell am set-standby-bucket $npkg $($bMap[$oldB])" }
+                Invoke-Adb @("shell", "am", "set-standby-bucket", $npkg, "active") | Out-Null
+            }
+        }
+        if ($BrandKey -eq "xiaomi" -and $SdkInt -ge 24) {
+            $curMi = (Invoke-Adb @("shell", "cmd", "appops", "get", $npkg, "10008") | Out-String)
+            if ($curMi -notmatch ":\s*allow") {
+                $prevMi = if ($curMi -match "default|No operations") { "default" } else { "ignore" }
+                Add-RollbackHead "shell cmd appops set $npkg 10008 $prevMi"
+                Invoke-Adb @("shell", "cmd", "appops", "set", $npkg, "10008", "allow") | Out-Null
+            }
+        }
+        Write-Ok "Notification/call delivery ensured: $npkg"
+        Add-CsvEntry $npkg "notify" "whitelist+active" "Success"
+        $cnt++
+    }
+    if ($cnt -eq 0) { Write-Info "No installed messaging/email packages matched built-in list." }
+}
+
+function Invoke-CleanCache {
+    if (-not $CleanCache) { return }
+    Write-Host ""
+    Write-Info "Trimming rebuildable app caches (keeps logins & user data untouched)..."
+    if ($DryRun) { Write-Dry "Would run: adb shell pm trim-caches 999G"; return }
+    Invoke-Adb @("shell", "pm", "trim-caches", "999G") | Out-Null
+    Add-CsvEntry "all" "cache" "trim-caches" "Success"
+    Write-Ok "App caches trimmed cleanly."
+}
+
+function Invoke-TuneBattery {
+    if (-not $TuneBattery) { return }
+    Write-Host ""
+    Write-Info "Tuning background Wi-Fi/Cast scanning (keeps Always-On Display & Interconnectivity intact)..."
+    $pairs = @(
+        @{ Key = "wifi_scan_always_enabled"; Val = "0"; Desc = "background Wi-Fi location scanning" },
+        @{ Key = "wifi_display_on"; Val = "0"; Desc = "idle wireless display auto-search" }
+    )
+    foreach ($item in $pairs) {
+        if ($DryRun) { Write-Dry "Would set global $($item.Key)=$($item.Val) ($($item.Desc))"; continue }
+        $cur = (Invoke-Adb @("shell", "settings", "get", "global", $item.Key) | Out-String).Trim()
+        if ($cur -ne $item.Val) {
+            if (-not $cur -or $cur -eq "null") { Add-RollbackHead "shell settings delete global $($item.Key)" }
+            else { Add-RollbackHead "shell settings put global $($item.Key) $cur" }
+            Invoke-Adb @("shell", "settings", "put", "global", $item.Key, $item.Val) | Out-Null
+            Add-CsvEntry $item.Key "battery-tune" "global=$($item.Val)" "Success"
+        }
+        Write-Ok "Disabled idle $($item.Desc) ($($item.Key)=$($item.Val))"
+    }
+}
+
+function Invoke-LifeOptimizations([string[]]$InstalledPkgs, [int]$SdkInt, [string]$BrandKey, [string]$HomeLauncherPkg) {
+    Invoke-CleanCache
+    Invoke-FixNotifications $InstalledPkgs $SdkInt $BrandKey
+    Invoke-TuneBattery
+    Invoke-DexOptimization $DexMode $SdkInt $HomeLauncherPkg
+}
+
+function Save-AdHocRollback {
+    if ($DryRun -or $script:RollbackLines.Count -eq 0) { return }
+    if (-not (Test-Path $BackupDir)) { New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null }
+    $ts = Get-Date -Format "yyyyMMdd-HHmmss"
+    $safeSerial = $Serial -replace "[^A-Za-z0-9._-]", "_"
+    $manP = Join-Path $BackupDir "debloat-backup-$safeSerial-$ts.txt"
+    $rbBat = Join-Path $BackupDir "rollback.bat"
+    $rbSh = Join-Path $BackupDir "rollback.sh"
+    Write-Utf8NoBom $manP "# root-cleaner ADB Optimize Backup ($ts)`r`n"
+    Save-RollbackAndLogs $manP (Join-Path $BackupDir "debloat-backup-latest.txt") $rbBat $rbSh (Join-Path $BackupDir "removal_log.csv")
+    Write-Info "Rollback scripts saved: $rbBat  and  $rbSh"
+}
+
 # ==============================================================================
 #  MAIN
 # ==============================================================================
@@ -728,22 +872,22 @@ if ($policy -match "Device Owner:|Profile Owner \(" -and -not $Yes -and -not $Dr
 if (-not $Tier -and -not $DexOnly) {
     Write-Host ""
     Write-Host "Choose what you want to do:" -ForegroundColor White
-    Write-Host "  [1] Safe Debloat + Smooth UI (Recommended) - Removes ads/feeds/bloat, mutes stores, optimizes transitions"
-    Write-Host "  [2] Safe + Ecosystem Debloat               - Also removes optional Google/OEM cloud & media apps"
-    Write-Host "  [3] Full Debloat (All Tiers)               - Includes Caution apps (Dialer, SMS, Gallery, Updater)"
-    Write-Host "  [4] Preview Only (Dry Run)                 - Scan phone and show matching bloatware"
-    Write-Host "  [5] Smoothness & Dexopt Only               - Optimize app launches & UI transitions without removing apps"
-    Write-Host "  [6] Restore Apps                           - Undo changes from last backup / rollback"
+    Write-Host "  [1] Safe Debloat + Full Auto-Tune (Recommended) - Removes ads/bloat, fixes messaging alerts, cleans cache, optimizes UI"
+    Write-Host "  [2] Safe + Ecosystem Debloat                    - Also removes optional Google/OEM cloud & media apps"
+    Write-Host "  [3] Full Debloat (All Tiers)                    - Includes Caution apps (Dialer, SMS, Gallery, Updater)"
+    Write-Host "  [4] Preview Only (Dry Run)                      - Scan phone and show matching bloatware"
+    Write-Host "  [5] Optimize Only (No App Removal)              - Fix messaging alerts, clean cache, tune battery & dexopt"
+    Write-Host "  [6] Restore Apps / Undo Changes                 - Restore apps or undo last optimization from rollback"
     Write-Host "  [0] Exit"
     Write-Host ""
     $choice = Read-Host "Enter choice [1]"
     if (-not $choice) { $choice = "1" }
     switch ($choice) {
-        "1" { $Tier = "safe"; $SmoothUi = $true }
-        "2" { $Tier = "ecosystem"; $SmoothUi = $true }
+        "1" { $Tier = "safe"; $SmoothUi = $true; $FixNotifications = $true; $CleanCache = $true; $TuneBattery = $true }
+        "2" { $Tier = "ecosystem"; $SmoothUi = $true; $FixNotifications = $true; $CleanCache = $true; $TuneBattery = $true }
         "3" { $Tier = "all" }
         "4" { $Tier = "safe"; $DryRun = $true }
-        "5" { $DexOnly = $true; $SmoothUi = $true }
+        "5" { $DexOnly = $true; $SmoothUi = $true; $FixNotifications = $true; $CleanCache = $true; $TuneBattery = $true }
         "6" { Invoke-RestorePackages ""; exit 0 }
         "0" { exit 0 }
         default { Write-Err "Invalid choice: $choice"; exit 1 }
@@ -776,7 +920,8 @@ if ($sdkInt -ge 29) {
 }
 
 if ($DexOnly) {
-    Invoke-DexOptimization $DexMode $sdkInt $homeLauncher
+    Invoke-LifeOptimizations @() $sdkInt $brandKey $homeLauncher
+    Save-AdHocRollback
     exit 0
 }
 if (-not $Tier) { $Tier = "safe" }
@@ -862,7 +1007,8 @@ Write-Divider
 
 if ($matches.Count -eq 0) {
     Write-Ok "No matching bloatware packages are currently installed for user 0."
-    Invoke-DexOptimization $DexMode $sdkInt $homeLauncher
+    Invoke-LifeOptimizations $installed $sdkInt $brandKey $homeLauncher
+    Save-AdHocRollback
     exit 0
 }
 
@@ -883,7 +1029,7 @@ Write-Host "`nTotal matched packages: $($matches.Count)"
 
 if ($DryRun) {
     Write-Dry "Dry-run mode: no packages were modified."
-    Invoke-DexOptimization $DexMode $sdkInt $homeLauncher
+    Invoke-LifeOptimizations $installed $sdkInt $brandKey $homeLauncher
     exit 0
 }
 
@@ -994,7 +1140,7 @@ if ($refusedList.Count -gt 0) {
 
 Write-Utf8NoBom $manifestPath (($manifestLines -join "`r`n") + "`r`n")
 
-Invoke-DexOptimization $DexMode $sdkInt $homeLauncher
+Invoke-LifeOptimizations $installed $sdkInt $brandKey $homeLauncher
 Save-RollbackAndLogs $manifestPath $latestPath $rollbackBat $rollbackSh $csvPath
 
 $reportText = @"
@@ -1012,6 +1158,7 @@ $reportText = @"
 - **Muted (stores / lock-screen hook):** $muted
 - **Refused:** $refused
 - **Dex Optimization Mode:** $DexMode (Smooth-UI: $SmoothUi)
+- **Notification Fix / Cache Trim / Battery Tune:** $FixNotifications / $CleanCache / $TuneBattery
 
 ## Undo Everything Anytime
 
