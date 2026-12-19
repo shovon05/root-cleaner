@@ -2,6 +2,18 @@
 
 All notable changes to **root-cleaner** will be documented in this file.
 
+## [1.2.1] - 2026-12-19
+
+### Added
+- **Expanded Xiaomi HyperOS / Global Catalog (72 → 78 entries)**:
+  - Added HyperOS package aliases to existing `safe` entries: `com.mi.appfinder` (`App finder`), `com.mi.globalminusscreen` / `com.mi.android.globalminusscreen` (`App vault`), `com.xiaomi.barrage` (`Bullet screen notifications`), and `com.xiaomi.glgm` (`Game Center`).
+  - Added `safe` Xiaomi entries: `com.xiaomi.mtb` (`Rueban (MTB)` diagnostic test bed) and `com.miui.daemon` (`System Daemon` telemetry).
+  - Added `ecosystem` entry: `com.google.android.apps.bard` (`Gemini`, synced between `debloat.sh` and `debloat.ps1`).
+  - Added `caution` entries (kept out of default `--tier safe`): `com.miui.autoui.ext` (`AutoUIExtension`), `com.google.android.gms.location.history` (`Google Location History`), and `com.google.android.tts` (`Speech Recognition & Synthesis`).
+
+### Security
+- Added hard protection against uninstalling `com.miui.freeform` (Floating Windows), `com.xiaomi.xmsfkeeper` (XMSF Push Keeper), and `com.google.android.overlay.gmsconfig*` (GMS resource overlays) even under `--tier all`.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

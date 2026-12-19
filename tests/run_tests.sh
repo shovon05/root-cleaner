@@ -646,7 +646,7 @@ EOF
 
 test_bloatware_catalog_parity() {
     tsv_count=$(grep -v '^[[:space:]]*#' "$REPO_DIR/bloatware-xiaomi-global.tsv" | grep -c '.')
-    assert_eq "$tsv_count" "72" "bloatware-xiaomi-global.tsv contains all 72 catalog entries"
+    assert_eq "$tsv_count" "78" "bloatware-xiaomi-global.tsv contains all 78 catalog entries"
 
     # Ensure embedded catalog in debloat.sh and debloat.ps1 stays identical to bloatware-universal.tsv
     univ_clean="$TEST_BASE/univ_clean.txt"

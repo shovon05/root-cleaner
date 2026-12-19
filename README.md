@@ -126,11 +126,11 @@ Windows PowerShell equivalents:
 
 ---
 
-## Xiaomi Global 72-App Catalog
+## Xiaomi Global 78-App Catalog
 
-All 72 Xiaomi Global entries ([`bloatware-xiaomi-global.tsv`](bloatware-xiaomi-global.tsv)) are included inside [`bloatware-universal.tsv`](bloatware-universal.tsv) and listed below:
+All 78 Xiaomi Global entries ([`bloatware-xiaomi-global.tsv`](bloatware-xiaomi-global.tsv)) are included inside [`bloatware-universal.tsv`](bloatware-universal.tsv) and listed below:
 
-### Tier 1 — Safe Bloatware (41 apps, default)
+### Tier 1 — Safe Bloatware (43 apps, default)
 
 Ads, telemetry, preinstalled Meta/Microsoft stubs, Qualcomm XR diagnostics, and redundant OEM utilities.
 
@@ -142,16 +142,16 @@ Ads, telemetry, preinstalled Meta/Microsoft stubs, Qualcomm XR diagnostics, and 
 | 4 | **Analytics** | `com.miui.analytics` | Xiaomi usage and telemetry data collection |
 | 5 | **Android Setup** | `com.google.android.setupwizard` | Initial device setup wizard (only needed after factory reset) |
 | 6 | **Android Switch** | `com.google.android.apps.restore`, `com.google.android.apps.pixelmigrate`, `com.google.android.apps.setupwizard.searchselector` | Data transfer/migration from an old phone |
-| 7 | **App finder** | `com.miui.appfinder` | Xiaomi app search tool |
-| 8 | **App vault** | `com.miui.globalminusscreen` | Xiaomi home-screen left-page widgets and shortcuts |
-| 9 | **Bullet screen notifications** | `com.miui.barrage` | Floating bullet notifications while gaming or watching video |
+| 7 | **App finder** | `com.miui.appfinder`, `com.mi.appfinder` | Xiaomi app search tool |
+| 8 | **App vault** | `com.miui.globalminusscreen`, `com.mi.globalminusscreen`, `com.mi.android.globalminusscreen` | Xiaomi home-screen left-page widgets and ads |
+| 9 | **Bullet screen notifications** | `com.miui.barrage`, `com.xiaomi.barrage` | Floating bullet notifications while gaming or watching video |
 | 10 | **Cleaner** | `com.miui.cleaner` | Xiaomi storage/junk cleaner (contains ads/telemetry) |
 | 11 | **Google Events Service** | `com.google.android.events.*` | Google background events system component |
 | 12 | **Cross-Device Service Broker** | `com.microsoftsdk.crossdeviceservicebroker`, `com.microsoftsdk.crossdevice*` | Microsoft cross-device SDK broker for Link to Windows |
 | 13 | **Device Integration Service** | `com.microsoft.deviceintegrationservice`, `com.microsoft.crossdevice*` | Microsoft Phone Link / Link to Windows OS integration |
 | 14 | **Digital Wellbeing** | `com.google.android.apps.wellbeing` | Screen time, app timers, and focus mode |
 | 15 | **Feedback** | `com.miui.bugreport` | Send bug reports and feedback to Xiaomi |
-| 16 | **Game Center** | `com.xiaomi.glb` | Xiaomi games hub and launcher |
+| 16 | **Game Center** | `com.xiaomi.glb`, `com.xiaomi.glgm` | Xiaomi games hub and launcher |
 | 17 | **GetApps** | `com.xiaomi.mipicks` | Xiaomi app store |
 | 18 | **Google One Time Init** | `com.google.android.onetimeinitializer` | One-time Google initialization tasks after setup |
 | 19 | **Google Partner Setup** | `com.google.android.partnersetup` | Partner/OEM setup and configuration for Google services |
@@ -171,58 +171,64 @@ Ads, telemetry, preinstalled Meta/Microsoft stubs, Qualcomm XR diagnostics, and 
 | 33 | **OK Google Hotword** | `com.android.hotwordenrollment.okgoogle`, `com.google.android.hotwordenrollment.okgoogle` | OK Google voice trigger enrollment |
 | 34 | **PAI (Play Auto Installs)** | `android.autoinstalls.config.*` | Auto-installs OEM/carrier partner apps during setup |
 | 35 | **Quick ball** | `com.miui.touchassistant` | Floating shortcut ball |
-| 36 | **Services & feedback** | `com.miui.miservice` | Xiaomi help, support, and feedback app |
-| 37 | **System parental controls** | `com.google.android.gms.supervision` | Google Family Link system parental controls |
-| 38 | **Xiaomi HyperAI Engine** | `com.xiaomi.aicr` | HyperAI background engine for Xiaomi AI features |
-| 39 | **XRCB** | `com.qualcomm.qti.xrcb` | Qualcomm XR (extended reality) component |
-| 40 | **XRVD** | `com.qualcomm.qti.xrvd.service` | Qualcomm XR video/display diagnostic service |
-| 41 | **Yellow pages** | `com.miui.yellowpage` | Xiaomi caller ID and business directory |
+| 36 | **Rueban (MTB)** | `com.xiaomi.mtb` | Xiaomi/MIUI Test Bed diagnostic service |
+| 37 | **Services & feedback** | `com.miui.miservice` | Xiaomi help, support, and feedback app |
+| 38 | **System Daemon** | `com.miui.daemon` | Xiaomi telemetry and usage statistics daemon (can also revoke in Authorization & revocation) |
+| 39 | **System parental controls** | `com.google.android.gms.supervision` | Google Family Link system parental controls |
+| 40 | **Xiaomi HyperAI Engine** | `com.xiaomi.aicr` | HyperAI background engine for Xiaomi AI features |
+| 41 | **XRCB** | `com.qualcomm.qti.xrcb` | Qualcomm XR (extended reality) component |
+| 42 | **XRVD** | `com.qualcomm.qti.xrvd.service` | Qualcomm XR video/display diagnostic service |
+| 43 | **Yellow pages** | `com.miui.yellowpage` | Xiaomi caller ID and business directory |
 
-### Tier 2 — Optional Ecosystem (23 apps, `--tier ecosystem`)
+### Tier 2 — Optional Ecosystem (24 apps, `--tier ecosystem`)
 
 Google and Xiaomi ecosystem services — safe to remove if you use alternatives or don't rely on Xiaomi Cloud / Google media apps.
 
 | # | App Name | Package Name(s) | What It Does |
 | --- | --- | --- | --- |
-| 42 | **Android Accessibility Suite** | `com.google.android.marvin.talkback` | Google TalkBack and accessibility suite |
-| 43 | **Android Auto** | `com.google.android.projection.gearhead` | Phone projection to car head units |
-| 44 | **Android System Intelligence** | `com.google.android.as` | Smart suggestions, Now Playing, Live Caption, Smart Reply |
-| 45 | **Backup** | `com.miui.backup` | Xiaomi local backup and restore |
-| 46 | **Bokeh** | `com.miui.extraphoto` | Camera portrait/background-blur effects |
-| 47 | **Chrome** | `com.android.chrome` | Google Chrome web browser |
-| 48 | **Cloud backup** | `com.miui.cloudbackup` | Backs up phone data to Xiaomi Cloud |
-| 49 | **Google Health System** | `com.google.android.healthconnect.controller`, `com.google.android.health.connect.backuprestore`, `com.google.android.health.*` | Google Health Connect system controller and backup |
-| 50 | **Xiaomi Cloud SDK** | `com.xiaomi.micloud.sdk` | Xiaomi Cloud SDK component |
-| 51 | **Cross-Device Services** | `com.google.ambient.streaming`, `com.google.android.stream*` | Google cross-device app streaming, call casting, and sharing |
-| 52 | **Google One** | `com.google.android.apps.subscriptions.red` | Google One storage and subscription management |
-| 53 | **Health Connect** | `com.google.android.apps.healthdata`, `com.android.healthconnect.controller` | Shared health/fitness data hub between apps |
-| 54 | **Interconnectivity** | `com.xiaomi.mirror` | Xiaomi cross-device connectivity (phone/PC/tablet) |
-| 55 | **Meet** | `com.google.android.apps.tachyon` | Google Meet video calling |
-| 56 | **Mi Ditto** | `com.miui.accessibility` | Xiaomi accessibility service |
-| 57 | **MiCloudSync** | `com.miui.micloudsync` | Syncs contacts, notes, and data with Xiaomi Cloud |
-| 58 | **Private Compute Services** | `com.google.android.as.oss` | Privacy-preserving ML backend for Android System Intelligence |
-| 59 | **Switch Access** | `com.google.android.accessibility.switchaccess` | Accessibility via external switches or buttons |
-| 60 | **Terminal** | `com.android.virtualization.terminal` | Android Linux virtualization terminal |
-| 61 | **Work Setup** | `com.android.managedprovisioning` | Managed/work profile provisioning (needed for Shelter/Island/Work) |
-| 62 | **Xiaomi Cloud** | `com.miui.cloudservice` | Xiaomi Cloud account and sync |
-| 63 | **YouTube** | `com.google.android.youtube` | YouTube video app |
-| 64 | **YouTube Music** | `com.google.android.apps.youtube.music` | YouTube Music streaming app |
+| 44 | **Android Accessibility Suite** | `com.google.android.marvin.talkback` | Google TalkBack and accessibility suite |
+| 45 | **Android Auto** | `com.google.android.projection.gearhead` | Phone projection to car head units |
+| 46 | **Android System Intelligence** | `com.google.android.as` | Smart suggestions, Now Playing, Live Caption, Smart Reply |
+| 47 | **Backup** | `com.miui.backup` | Xiaomi local backup and restore |
+| 48 | **Bokeh** | `com.miui.extraphoto` | Camera portrait/background-blur effects |
+| 49 | **Chrome** | `com.android.chrome` | Google Chrome web browser |
+| 50 | **Cloud backup** | `com.miui.cloudbackup` | Backs up phone data to Xiaomi Cloud |
+| 51 | **Google Health System** | `com.google.android.healthconnect.controller`, `com.google.android.health.connect.backuprestore`, `com.google.android.health.*` | Google Health Connect system controller and backup |
+| 52 | **Xiaomi Cloud SDK** | `com.xiaomi.micloud.sdk` | Xiaomi Cloud SDK component |
+| 53 | **Cross-Device Services** | `com.google.ambient.streaming`, `com.google.android.stream*` | Google cross-device app streaming, call casting, and sharing |
+| 54 | **Gemini** | `com.google.android.apps.bard` | Standalone Google Gemini AI assistant app |
+| 55 | **Google One** | `com.google.android.apps.subscriptions.red` | Google One storage and subscription management |
+| 56 | **Health Connect** | `com.google.android.apps.healthdata`, `com.android.healthconnect.controller` | Shared health/fitness data hub between apps |
+| 57 | **Interconnectivity** | `com.xiaomi.mirror` | Xiaomi cross-device connectivity (phone/PC/tablet) |
+| 58 | **Meet** | `com.google.android.apps.tachyon` | Google Meet video calling |
+| 59 | **Mi Ditto** | `com.miui.accessibility` | Xiaomi accessibility service |
+| 60 | **MiCloudSync** | `com.miui.micloudsync` | Syncs contacts, notes, and data with Xiaomi Cloud |
+| 61 | **Private Compute Services** | `com.google.android.as.oss` | Privacy-preserving ML backend for Android System Intelligence |
+| 62 | **Switch Access** | `com.google.android.accessibility.switchaccess` | Accessibility via external switches or buttons |
+| 63 | **Terminal** | `com.android.virtualization.terminal` | Android Linux virtualization terminal |
+| 64 | **Work Setup** | `com.android.managedprovisioning` | Managed/work profile provisioning (needed for Shelter/Island/Work) |
+| 65 | **Xiaomi Cloud** | `com.miui.cloudservice` | Xiaomi Cloud account and sync |
+| 66 | **YouTube** | `com.google.android.youtube` | YouTube video app |
+| 67 | **YouTube Music** | `com.google.android.apps.youtube.music` | YouTube Music streaming app |
 
-### Tier 3 — Caution / Core Replacement Needed (8 apps, `--tier all`)
+### Tier 3 — Caution / Core Replacement Needed (11 apps, `--tier all`)
 
 > [!WARNING]
-> Only remove these if you have already installed replacement apps (such as Fossify/Google Phone, Messages, and Gallery) and understand the trade-offs. Core `com.android.phone` is **explicitly protected** and will never be removed.
+> Only remove these if you have already installed replacement apps (such as Fossify/Google Phone, Messages, and Gallery) and understand the trade-offs. Core `com.android.phone`, `com.miui.freeform`, `com.xiaomi.xmsfkeeper`, and `com.google.android.overlay.gmsconfig*` are **explicitly protected** and will never be removed.
 
 | # | App Name | Package Name(s) | What It Does |
 | --- | --- | --- | --- |
-| 65 | **Telephony Overlay / Subpackage** | `com.android.phone.cust.overlay.miui`, `com.android.phone.recorder`, `com.android.phone.*` | Telephony overlay/customization component (never touches `com.android.phone`) |
-| 66 | **Contacts and dialer** | `com.android.contacts` | Default dialer & contacts (install another dialer/contacts app first) |
-| 67 | **Gallery** | `com.miui.gallery` | Xiaomi gallery (may break camera thumbnail preview without replacement) |
-| 68 | **Media viewer** | `com.miui.mediaviewer` | Xiaomi media viewer component used by Gallery/Files |
-| 69 | **Messaging** | `com.android.mms` | Default SMS/MMS app (install another SMS app first) |
-| 70 | **Package installer** | `com.miui.global.packageinstaller` | Default APK installer (removing breaks sideloading unless Google installer is present) |
-| 71 | **Updater** | `com.android.updater` | Xiaomi system OTA updater (removing blocks official MIUI/HyperOS updates) |
-| 72 | **Xiaomi SIM Activation Service** | `com.xiaomi.simactivate.service` | SIM activation (may affect Find Device, Mi Message, or carrier SMS on some ROMs) |
+| 68 | **Telephony Overlay / Subpackage** | `com.android.phone.cust.overlay.miui`, `com.android.phone.recorder`, `com.android.phone.*` | Telephony overlay/customization component (never touches `com.android.phone`) |
+| 69 | **AutoUIExtension** | `com.miui.autoui.ext` | Adaptive UI scaling / CarWith / external display helper (may cause minor layout glitches) |
+| 70 | **Contacts and dialer** | `com.android.contacts` | Default dialer & contacts (install another dialer/contacts app first) |
+| 71 | **Gallery** | `com.miui.gallery` | Xiaomi gallery (may break camera thumbnail preview without replacement) |
+| 72 | **Google Location History** | `com.google.android.gms.location.history` | GMS Location History / Timeline component (may affect Maps Timeline or location APIs) |
+| 73 | **Media viewer** | `com.miui.mediaviewer` | Xiaomi media viewer component used by Gallery/Files |
+| 74 | **Messaging** | `com.android.mms` | Default SMS/MMS app (install another SMS app first) |
+| 75 | **Package installer** | `com.miui.global.packageinstaller` | Default APK installer (removing breaks sideloading unless Google installer is present) |
+| 76 | **Speech Recognition & Synthesis** | `com.google.android.tts` | Google Text-to-Speech (removing breaks Maps voice navigation and TalkBack) |
+| 77 | **Updater** | `com.android.updater` | Xiaomi system OTA updater (removing blocks official MIUI/HyperOS updates) |
+| 78 | **Xiaomi SIM Activation Service** | `com.xiaomi.simactivate.service` | SIM activation (may affect Find Device, Mi Message, or carrier SMS on some ROMs) |
 
 ---
 

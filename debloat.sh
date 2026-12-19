@@ -417,6 +417,7 @@ universal	ecosystem	Android Auto	com.google.android.projection.gearhead	Phone pr
 universal	ecosystem	Android System Intelligence	com.google.android.as	Smart suggestions, Now Playing, Live Caption, Smart Reply
 universal	ecosystem	Chrome	com.android.chrome	Google Chrome web browser (auto-protected if active WebView or default browser)
 universal	ecosystem	Cross-Device Services	com.google.ambient.streaming,com.google.android.stream*	Google cross-device app streaming, call casting, and sharing
+universal	ecosystem	Gemini	com.google.android.apps.bard	Standalone Google Gemini AI assistant app
 universal	ecosystem	Google Health System	com.google.android.healthconnect.controller,com.google.android.health.connect.backuprestore,com.google.android.health.*	Google Health Connect system controller and backup
 universal	ecosystem	Google One	com.google.android.apps.subscriptions.red	Google One storage and subscription management
 universal	ecosystem	Health Connect	com.google.android.apps.healthdata,com.android.healthconnect.controller	Shared health/fitness data hub between apps
@@ -427,15 +428,17 @@ universal	ecosystem	Terminal	com.android.virtualization.terminal	Android Linux v
 universal	ecosystem	Work Setup	com.android.managedprovisioning	Managed/work profile provisioning (needed for Shelter/Island/Work)
 universal	ecosystem	YouTube	com.google.android.youtube	YouTube video app
 universal	ecosystem	YouTube Music	com.google.android.apps.youtube.music	YouTube Music streaming app
+universal	caution	Google Location History	com.google.android.gms.location.history	GMS Location History / Timeline component (may affect Maps Timeline or location APIs)
+universal	caution	Speech Recognition & Synthesis	com.google.android.tts	Google Text-to-Speech (removing breaks Maps voice navigation and TalkBack)
 xiaomi	safe	AI Services	com.miui.aiservice	Xiaomi on-device AI features backend
 xiaomi	safe	AI Subtitles	com.xiaomi.aiasst.vision	Real-time AI captions/subtitles for audio and video
 xiaomi	safe	Analytics	com.miui.analytics	Xiaomi usage and telemetry data collection
-xiaomi	safe	App finder	com.miui.appfinder	Xiaomi app search tool
+xiaomi	safe	App finder	com.miui.appfinder,com.mi.appfinder	Xiaomi app search tool
 xiaomi	safe	App vault	com.miui.globalminusscreen,com.mi.globalminusscreen,com.mi.android.globalminusscreen	Xiaomi home-screen left-page widgets and ads
-xiaomi	safe	Bullet screen notifications	com.miui.barrage	Floating bullet notifications while gaming or watching video
+xiaomi	safe	Bullet screen notifications	com.miui.barrage,com.xiaomi.barrage	Floating bullet notifications while gaming or watching video
 xiaomi	safe	Cleaner	com.miui.cleaner	Xiaomi storage/junk cleaner (contains ads/telemetry)
 xiaomi	safe	Feedback	com.miui.bugreport	Send bug reports and feedback to Xiaomi
-xiaomi	safe	Game Center	com.xiaomi.glb	Xiaomi games hub and launcher
+xiaomi	safe	Game Center	com.xiaomi.glb,com.xiaomi.glgm	Xiaomi games hub and launcher
 xiaomi	safe	GetApps	com.xiaomi.mipicks,com.xiaomi.market	Xiaomi app store (muted automatically if protected)
 xiaomi	safe	Heart rate	com.mi.healthglobal	Xiaomi Health / heart-rate measurement
 xiaomi	safe	MConnService	com.miui.vsimcore	Xiaomi virtual SIM / roaming connectivity service
@@ -447,7 +450,9 @@ xiaomi	safe	Mi Video	com.miui.videoplayer	Xiaomi video player
 xiaomi	safe	msa	com.miui.msa.global,com.miui.systemAdSolution	MIUI System Ads (MSA) ad delivery daemon
 xiaomi	safe	Music	com.miui.player	Xiaomi music player
 xiaomi	safe	Quick ball	com.miui.touchassistant	Floating shortcut ball
+xiaomi	safe	Rueban (MTB)	com.xiaomi.mtb	Xiaomi/MIUI Test Bed diagnostic service
 xiaomi	safe	Services & feedback	com.miui.miservice	Xiaomi help, support, and feedback app
+xiaomi	safe	System Daemon	com.miui.daemon	Xiaomi telemetry and usage statistics daemon (can also revoke in Authorization & revocation)
 xiaomi	safe	Wallpaper Carousel	com.miui.android.fashiongallery,com.mfashiongallery.emag	Xiaomi lock-screen wallpaper carousel / Glance feed
 xiaomi	safe	Xiaomi HyperAI Engine	com.xiaomi.aicr	HyperAI background engine for Xiaomi AI features
 xiaomi	safe	Yellow pages	com.miui.yellowpage	Xiaomi caller ID and business directory
@@ -460,6 +465,7 @@ xiaomi	ecosystem	MiCloudSync	com.miui.micloudsync	Syncs contacts, notes, and dat
 xiaomi	ecosystem	Xiaomi Cloud	com.miui.cloudservice	Xiaomi Cloud account and sync
 xiaomi	ecosystem	Xiaomi Cloud SDK	com.xiaomi.micloud.sdk	Xiaomi Cloud SDK component
 xiaomi	caution	Telephony Overlay/Subpackage	com.android.phone.cust.overlay.miui,com.android.phone.recorder,com.android.phone.*	Telephony overlay/customization component (never touches com.android.phone)
+xiaomi	caution	AutoUIExtension	com.miui.autoui.ext	Adaptive UI scaling / CarWith / external display helper (may cause minor layout glitches)
 xiaomi	caution	Contacts and dialer	com.android.contacts	Default dialer & contacts (auto-protected if active dialer)
 xiaomi	caution	Gallery	com.miui.gallery	Xiaomi gallery (auto-protected if active gallery)
 xiaomi	caution	Media viewer	com.miui.mediaviewer	Xiaomi media viewer component used by Gallery/Files
@@ -1475,15 +1481,17 @@ MATCH_LIST=$(
                    "com.volte.config com.mediatek.wfo.impl com.iqoo.secure com.oplus.securepay com.oplus.phonemanager " \
                    "com.heytap.mcs com.motorola.ccc.ota com.motorola.launcherconfig com.motorola.launcher3 " \
                    "com.lge.faceglance.trustagent com.samsung.android.service.pentastic com.oplus.keyguard.clock.magazine " \
-                   "com.google.android.apps.magazines com.huawei.photos com.hihonor.photos"
+                   "com.google.android.apps.magazines com.huawei.photos com.hihonor.photos " \
+                   "com.miui.freeform com.xiaomi.xmsfkeeper"
             n_core = split(core, core_arr, " ")
             for (i = 1; i <= n_core; i++) hard_core[core_arr[i]] = 1
         }
         function is_hard_protected(p, row_tier,    parts, n_parts, k, w) {
             if (p == "" || (p in hard_core)) return 1
             if (p in role_prot) return 1
-            # Never touch banking/UPI/govt/everyday messaging/essential Google apps
-            if (p ~ /^(com\.google\.android\.apps\.(nbu\.paisa\.user|maps|docs|photos|messaging|nbu\.files|bard)|com\.google\.android\.(gm|calendar)|com\.whatsapp|in\.org\.npci\.upiapp|com\.dot\.app\.sancharsaathi)$/) return 1
+            # Never touch banking/UPI/govt/everyday messaging/essential Google apps or GMS overlays
+            if (p ~ /^(com\.google\.android\.apps\.(nbu\.paisa\.user|maps|docs|photos|messaging|nbu\.files)|com\.google\.android\.(gm|calendar)|com\.whatsapp|in\.org\.npci\.upiapp|com\.dot\.app\.sancharsaathi)$/) return 1
+            if (p ~ /^com\.google\.android\.overlay\.gmsconfig/) return 1
             # Protect Knox, FindMy, Auth, SamsungPass, VoLTE/WiFi calling, CellBroadcast
             if (p ~ /(knox|samsungpass|authfw|cellbroadcast|emergency|volte|vowifi|wfc|xdivert|qcrilmsgtunnel|biometric|fingerprint)/) return 1
             # Caution tier allows explicitly cataloged dialer/SMS/gallery/updater/simactivate only when --tier all
